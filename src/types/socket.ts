@@ -10,6 +10,8 @@
  *
  */
 
+import type { Server, Socket } from "socket.io";
+
 import type {
   AccusationNotice,
   ChatMessage,
@@ -277,6 +279,13 @@ export interface DayVoteProgressPayload {
   votes: Record<PlayerId, VoteChoice> | null;
 }
 
+/** 시장 투표 진행 현황 */
+export interface MayorVoteProgressPayload {
+  votedIds: PlayerId[];
+  /** 안개면 null */
+  votes: Record<PlayerId, VoteChoice> | null;
+}
+
 /** 낮 페이즈 10초 단축 발동 알림 (6.3) */
 export interface TimerShortenedPayload {
   phase: Phase;
@@ -325,8 +334,8 @@ export interface ServerToClientEvents {
 
   /** 낮 투표 진행 현황 (가벼운 증분 업데이트) */
   "day:voteProgress": (p: DayVoteProgressPayload) => void;
+  "mayor:voteProgress": (p: MayorVoteProgressPayload) => void;
   "game:timerShortened": (p: TimerShortenedPayload) => void;
-  "day:accusationNotice": (p: AccusationNoticePayload) => void;
 
   /** 게임 종료 + 전원 직업 공개 */
   "game:over": (p: PublicGameOver) => void;
@@ -338,16 +347,14 @@ export interface ServerToClientEvents {
   "server:error": (p: ServerErrorPayload) => void;
 }
 
-/* =========================================================================
- * 5. Socket.io 제네릭 연결용 타입
- *
- *   서버:   import { Server } from 'socket.io';
- *           const io: TypedServer = new Server(httpServer);
- *   클라:   import { io } from 'socket.io-client';
- *           const socket: TypedClientSocket = io(url, { auth: { sessionToken } });
- * ========================================================================= */
+export type TypedServer = Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  SocketData
+>;
 
-/** 서버 간(멀티 인스턴스) 이벤트. 현재 미사용 */
-export interface InterServerEvents {
-  ping: () => void;
-}
+export type TypedServerSocket = Socket<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  SocketData
+>;
