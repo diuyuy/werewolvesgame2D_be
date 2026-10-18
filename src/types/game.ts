@@ -372,6 +372,14 @@ export interface PublicVoteResult {
   fog: boolean;
 }
 
+export interface PublicShotResult {
+  shooterId: PlayerId;
+  /** 사격 포기면 null. */
+  targetId: PlayerId | null;
+  /** 이번 사격으로 사망한 플레이어. 사격 포기면 빈 배열. */
+  deaths: PublicDeath[];
+}
+
 export interface PublicGameOver {
   winner: Winner;
   winnerIds: PlayerId[];
@@ -415,6 +423,7 @@ export interface PublicGameState {
     healedIds: string[];
   } | null;
   lastVoteResult: PublicVoteResult | null;
+  lastShotResult: PublicShotResult | null;
   /** HUNTER / DICTATOR 페이즈의 사격자 (공개 범위는 [확인 필요]) */
   shooterId: PlayerId | null;
 
