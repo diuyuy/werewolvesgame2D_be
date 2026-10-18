@@ -24,6 +24,7 @@ export type Phase =
   | "LOBBY"
   | "ROLE_REVEAL"
   | "MAYOR_ELECTION"
+  | "MAYOR_RESULT"
   | "NIGHT"
   | "NIGHT_RESULT"
   | "HUNTER"
