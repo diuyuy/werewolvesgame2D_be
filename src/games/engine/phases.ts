@@ -3,6 +3,7 @@ import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { nextHunterResult } from "../core/hunter/next.js";
 import { nextNightResult } from "../core/night/next.js";
+import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 
 /** Placeholder for phase rules that have not been implemented yet. */
 const nextNotImplemented: PhaseDef["next"] = () => {
@@ -12,7 +13,12 @@ const nextNotImplemented: PhaseDef["next"] = () => {
 /** Durations are milliseconds; game settings store seconds. */
 export const phaseList: PhaseDef[] = [
   { name: "LOBBY", next: () => "ROLE_REVEAL" },
-  { name: "ROLE_REVEAL", next: () => "MAYOR_ELECTION" },
+  {
+    name: "ROLE_REVEAL",
+    onEnter: onEnterRoleReveal,
+    duration: 5_000,
+    next: () => "MAYOR_ELECTION",
+  },
   {
     name: "MAYOR_ELECTION",
     duration: (state) => state.settings.phaseDurations.MAYOR_ELECTION * 1_000,
