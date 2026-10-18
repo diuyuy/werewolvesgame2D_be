@@ -1,34 +1,38 @@
 import type { PhaseDef } from "../../types/engine.js";
+import { nextVoteResult } from "../core/day/next.js";
+import { nextDictatorResult } from "../core/dictator/next.js";
+import { nextHunterResult } from "../core/hunter/next.js";
+import { nextNightResult } from "../core/night/next.js";
 
-/** Phase rules are intentionally unimplemented. Do not infer a transition graph. */
+/** Placeholder for phase rules that have not been implemented yet. */
 const nextNotImplemented: PhaseDef["next"] = () => {
   throw new Error("Phase next rule is not implemented");
 };
 
 /** Durations are milliseconds; game settings store seconds. */
 export const phaseList: PhaseDef[] = [
-  { name: "LOBBY", next: nextNotImplemented },
-  { name: "ROLE_REVEAL", next: nextNotImplemented },
+  { name: "LOBBY", next: () => "ROLE_REVEAL" },
+  { name: "ROLE_REVEAL", next: () => "MAYOR_ELECTION" },
   {
     name: "MAYOR_ELECTION",
     duration: (state) => state.settings.phaseDurations.MAYOR_ELECTION * 1_000,
-    next: nextNotImplemented,
+    next: () => "NIGHT",
   },
   {
     name: "NIGHT",
     duration: (state) => state.settings.phaseDurations.NIGHT * 1_000,
-    next: nextNotImplemented,
+    next: () => "NIGHT_RESULT",
   },
-  { name: "NIGHT_RESULT", next: nextNotImplemented },
-  { name: "HUNTER", next: nextNotImplemented },
-  { name: "HUNTER_RESULT", next: nextNotImplemented },
-  { name: "DICTATOR", next: nextNotImplemented },
-  { name: "DICTATOR_RESULT", next: nextNotImplemented },
+  { name: "NIGHT_RESULT", next: nextNightResult },
+  { name: "HUNTER", next: () => "HUNTER_RESULT" },
+  { name: "HUNTER_RESULT", next: nextHunterResult },
+  { name: "DICTATOR", next: () => "DICTATOR_RESULT" },
+  { name: "DICTATOR_RESULT", next: nextDictatorResult },
   {
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1_000,
-    next: nextNotImplemented,
+    next: () => "VOTE_RESULT",
   },
-  { name: "VOTE_RESULT", next: nextNotImplemented },
+  { name: "VOTE_RESULT", next: nextVoteResult },
   { name: "GAME_OVER", next: nextNotImplemented },
 ];
