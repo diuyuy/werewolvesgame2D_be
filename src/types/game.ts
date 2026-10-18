@@ -108,7 +108,7 @@ export type DeathCause =
   | "WIZARD_GUESS"
   | "WIZARD_BACKFIRE"; // 마법사 추측 실패
 
-/** 서버 기록용 사망 정보 (원인 포함 - 클라이언트에는 원인을 보내지 않음) */
+/** 서버 기록용 사망 정보 */
 export interface DeathRecord {
   playerId: PlayerId;
   cause: DeathCause;
@@ -328,7 +328,7 @@ export interface GameState {
 
 /* =========================================================================
  * 4. 공개 상태 (방 전체 브로드캐스트)
- *    - 진영/직업/능력 사용 여부/사망 원인 등은 포함하지 않는다.
+ *    - 비공개 진영/직업/능력 사용 여부 등은 포함하지 않는다.
  * ========================================================================= */
 
 export interface PublicPlayer {
@@ -346,9 +346,10 @@ export interface PublicPlayer {
   revealedTeam: Team | null;
 }
 
-/** 공개용 사망 정보 (원인·직업 제외) */
+/** 공개용 사망 정보 (사망 원인 포함, 직업 제외) */
 export interface PublicDeath {
   playerId: PlayerId;
+  cause: DeathCause;
   /** 블라인드 모드면 null */
   team: Team | null;
 }
@@ -408,7 +409,11 @@ export interface PublicGameState {
   /** 회색 늑대 효과로 낮 시간이 1분으로 고정되었는지 */
   grayWolfActive: boolean;
 
-  lastNightDeaths: PublicDeath[] | null;
+  lastNightResult: {
+    lastNightDeaths: PublicDeath[];
+    protectedId: string | null;
+    healedIds: string[];
+  } | null;
   lastVoteResult: PublicVoteResult | null;
   /** HUNTER / DICTATOR 페이즈의 사격자 (공개 범위는 [확인 필요]) */
   shooterId: PlayerId | null;
