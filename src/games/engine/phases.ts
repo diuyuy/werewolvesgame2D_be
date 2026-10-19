@@ -1,0 +1,43 @@
+import type { PhaseDef, PhaseName } from "../../types/game-engine.js";
+
+/** TODO: next, checkComplete, handlers, onEnter, onExit의 게임 규칙 구현. */
+function pendingNext(): PhaseName {
+  throw new Error("Phase next is not implemented");
+}
+
+/** 설정값은 초 단위이며 스케줄러에는 ms로 전달한다. 미정 시간은 생략한다. */
+export const phaseList: PhaseDef[] = [
+  { name: "LOBBY", next: () => "ROLE_REVEAL" },
+  { name: "ROLE_REVEAL", next: () => "MAYOR_ELECTION" },
+  {
+    name: "MAYOR_ELECTION",
+    duration: (state) => state.settings.phaseDurations.MAYOR_ELECTION * 1000,
+    next: () => "MAYOR_RESULT",
+  },
+  { name: "MAYOR_RESULT", next: () => "WOLF_VOTE" },
+  {
+    name: "WOLF_VOTE",
+    duration: (state) => state.settings.phaseDurations.WOLF_VOTE * 1000,
+    completionDelay: 3000,
+    next: () => "NIGHT_ABILITY",
+  },
+  {
+    name: "NIGHT_ABILITY",
+    duration: (state) => state.settings.phaseDurations.NIGHT_ABILITY * 1000,
+    completionDelay: 3000,
+    next: () => "NIGHT_RESULT",
+  },
+  { name: "NIGHT_RESULT", next: pendingNext },
+  { name: "HUNTER", duration: 30_000, next: () => "HUNTER_RESULT" },
+  { name: "HUNTER_RESULT", next: pendingNext },
+  { name: "DICTATOR", duration: 30_000, next: () => "DICTATOR_RESULT" },
+  { name: "DICTATOR_RESULT", next: pendingNext },
+  {
+    name: "DAY",
+    duration: (state) => state.settings.phaseDurations.DAY * 1000,
+    completionDelay: 10_000,
+    next: () => "VOTE_RESULT",
+  },
+  { name: "VOTE_RESULT", next: pendingNext },
+  { name: "GAME_OVER", next: pendingNext },
+];
