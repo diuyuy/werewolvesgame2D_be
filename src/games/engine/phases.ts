@@ -3,20 +3,20 @@ import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { nextHunterResult } from "../core/hunter/next.js";
 import { nextNightResult } from "../core/night/next.js";
+import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 
 /** 게임 규칙 구현 전까지 임의의 페이즈로 전환하지 않는다. */
 function nextNotImplemented(name: PhaseName): never {
   throw new Error(`Phase next is not implemented: ${name}`);
 }
 
-/**
- * 페이즈 정의 골격. next는 명시적인 미구현 오류를 발생시키며,
- * checkComplete / handlers / onEnter / onExit의 게임 규칙은 추후 추가한다.
- */
+/** 페이즈별 전환 및 게임 규칙. 나머지 훅은 각 페이즈 구현 시 추가한다. */
 export const phaseList: PhaseDef[] = [
   { name: "LOBBY", next: () => "ROLE_REVEAL" },
   {
     name: "ROLE_REVEAL",
+    duration: 5_000,
+    onEnter: onEnterRoleReveal,
     next: () => "MAYOR_ELECTION",
   },
   {

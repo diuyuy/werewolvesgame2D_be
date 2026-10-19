@@ -84,13 +84,13 @@ export interface TeamCounts {
 
 /**
  * 게임당 각 직업 및 독립 진영 역할은 최대 1명만 배정한다.
- * 공용 직업은 미사용 또는 배정할 진영을 선택한다.
+ * 공용 직업은 사용 여부만 선택하며, 서버가 시민·늑대인간의 남는 자리에 무작위 배정한다.
  * 진영 인원 수 - 해당 진영에 배정된 직업 수 = 일반 시민/일반 늑대인간 수.
  */
 export interface RoleSettings {
   citizen: Record<CitizenRole, boolean>;
   werewolf: Record<WerewolfRole, boolean>;
-  shared: Record<SharedRole, "DISABLED" | "CITIZEN" | "WEREWOLF">;
+  shared: Record<SharedRole, boolean>;
   independent: Record<IndependentRole, boolean>;
 }
 
