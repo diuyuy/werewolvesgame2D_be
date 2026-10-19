@@ -1,5 +1,9 @@
 import type { PhaseDef, PhaseName } from "../../types/engine.js";
+import { handleDayVote } from "../core/day/handle-vote.js";
 import { nextVoteResult } from "../core/day/next.js";
+import { onEnterDay } from "../core/day/on-enter.js";
+import { onExitDay } from "../core/day/on-exit.js";
+import { checkDayVoteComplete, requireDayVote } from "../core/day/votes.js";
 import { handleDictatorShoot } from "../core/dictator/handle-shoot.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { onEnterDictator } from "../core/dictator/on-enter.js";
@@ -101,6 +105,13 @@ export const phaseList: PhaseDef[] = [
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1_000,
     completionDelay: 10_000,
+    onEnter: onEnterDay,
+    onExit: onExitDay,
+    handlers: { "day:vote": handleDayVote },
+    checkComplete: checkDayVoteComplete,
+    onDeadlineShortened: (state) => {
+      requireDayVote(state).timerShortened = true;
+    },
     next: () => "VOTE_RESULT",
   },
   {

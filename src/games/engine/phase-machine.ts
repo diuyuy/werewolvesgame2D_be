@@ -102,6 +102,7 @@ export class PhaseMachine extends EventEmitter<GameDomainEvents> {
 		this.clearTimer();
 		this.state.phaseEndsAt = deadline;
 		this.setAdvanceTimer(delayMs, "complete");
+		this.currentPhase.onDeadlineShortened?.(this.state);
 	}
 
 	stop(): void {
