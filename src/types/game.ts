@@ -76,20 +76,22 @@ export type VoteChoice = PlayerId | "SKIP";
  * 2. 방장 설정 (4.1)
  * ========================================================================= */
 
+/** 독립 진영 인원 수는 RoleSettings.independent에서 활성화된 역할 수로 계산한다. */
 export interface TeamCounts {
   citizen: number;
   werewolf: number;
-  independent: number;
 }
 
 /**
- * 진영별 직업 배정 수. 진영 인원 수 - 직업 합계 = 일반 시민/일반 늑대인간 수.
- * 공용 직업은 citizen / werewolf 양쪽에 각각 지정할 수 있다.
+ * 게임당 각 직업 및 독립 진영 역할은 최대 1명만 배정한다.
+ * 공용 직업은 미사용 또는 배정할 진영을 선택한다.
+ * 진영 인원 수 - 해당 진영에 배정된 직업 수 = 일반 시민/일반 늑대인간 수.
  */
-export interface RoleCounts {
-  citizen: Partial<Record<CitizenRole | SharedRole, number>>;
-  werewolf: Partial<Record<WerewolfRole | SharedRole, number>>;
-  independent: Partial<Record<IndependentRole, number>>;
+export interface RoleSettings {
+  citizen: Record<CitizenRole, boolean>;
+  werewolf: Record<WerewolfRole, boolean>;
+  shared: Record<SharedRole, "DISABLED" | "CITIZEN" | "WEREWOLF">;
+  independent: Record<IndependentRole, boolean>;
 }
 
 export interface GameModes {
@@ -101,7 +103,7 @@ export type PhaseDurations = Record<TimedPhase, number>;
 
 export interface GameSettings {
   teamCounts: TeamCounts;
-  roleCounts: RoleCounts;
+  roles: RoleSettings;
   modes: GameModes;
   phaseDurations: PhaseDurations;
 }
