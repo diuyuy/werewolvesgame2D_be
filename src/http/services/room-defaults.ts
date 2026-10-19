@@ -37,6 +37,8 @@ export function createLobbyPlayer(id: string, nickname: string): PlayerState {
   return {
     id,
     nickname,
+    // MVP에서는 방 생성자와 입장자 모두 자동으로 준비한다.
+    ready: true,
     connected: false,
     seatIndex: 0,
     team: "CITIZEN",

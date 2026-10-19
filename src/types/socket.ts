@@ -161,6 +161,10 @@ export interface RoomJoinPayload {
   password?: string;
 }
 
+export interface RoomKickPayload {
+  targetId: PlayerId;
+}
+
 export interface RoomSetReadyPayload {
   ready: boolean;
 }
@@ -222,6 +226,10 @@ export interface ChatSendPayload {
 export interface ClientToServerEvents {
   /* 로비 */
   "room:leave": (ack: AckCallback) => void;
+  /** 방장이 방을 닫는다. */
+  "room:close": (ack: AckCallback) => void;
+  /** 방장이 지정한 플레이어를 강퇴한다. */
+  "room:kick": (p: RoomKickPayload, ack: AckCallback) => void;
   "room:updateSettings": (
     p: RoomUpdateSettingsPayload,
     ack: AckCallback<RoomUpdateSettingsAckData>,
@@ -291,6 +299,14 @@ export interface TimerShortenedPayload {
   serverNow: Timestamp;
 }
 
+/** 기존 입장자에게 전달하는 새 플레이어 정보. 전체 방 상태는 포함하지 않는다. */
+export type RoomJoinedPayload = LobbyPlayer;
+
+/** 강퇴 대상과 기존 입장자가 해당 플레이어를 식별하기 위한 정보. */
+export interface RoomKickedPayload {
+  playerId: PlayerId;
+}
+
 export interface RoomClosedPayload {
   reason: "EMPTY" | "HOST_CLOSED" | "SERVER";
 }
@@ -307,6 +323,9 @@ export interface ServerToClientEvents {
   /* 로비 */
   "room:state": (state: RoomState) => void;
   "room:closed": (p: RoomClosedPayload) => void;
+  "room:kicked": (p: RoomKickedPayload) => void;
+  /** 새 입장자를 제외한 기존 입장자에게 전송한다. */
+  "room:joined": (p: RoomJoinedPayload) => void;
 
   /**
    * 공개 상태 전체 갱신 (방 전체 브로드캐스트).

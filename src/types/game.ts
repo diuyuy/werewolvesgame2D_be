@@ -164,6 +164,8 @@ export type AbilityState =
 export interface PlayerState {
   id: PlayerId;
   nickname: string;
+  /** MVP에서는 자동 준비. 준비 상태 변경 기능은 MVP2에서 구현한다. */
+  ready: boolean;
   connected: boolean;
   seatIndex: number;
 
