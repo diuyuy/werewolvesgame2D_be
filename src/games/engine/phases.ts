@@ -2,6 +2,10 @@ import type { PhaseDef, PhaseName } from "../../types/game-engine.js";
 import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { nextHunterResult } from "../core/hunter/next.js";
+import { checkMayorElectionComplete } from "../core/mayor/check-complete.js";
+import { handleMayorVote } from "../core/mayor/handlers.js";
+import { onEnterMayorElection } from "../core/mayor/on-enter.js";
+import { onExitMayorElection } from "../core/mayor/on-exit.js";
 import { nextNightResult } from "../core/night/next.js";
 import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 
@@ -22,6 +26,11 @@ export const phaseList: PhaseDef[] = [
   {
     name: "MAYOR_ELECTION",
     duration: (state) => state.settings.phaseDurations.MAYOR_ELECTION * 1000,
+    completionDelay: 3000,
+    onEnter: onEnterMayorElection,
+    onExit: onExitMayorElection,
+    handlers: { "mayor:vote": handleMayorVote },
+    checkComplete: checkMayorElectionComplete,
     next: () => "MAYOR_RESULT",
   },
   { name: "MAYOR_RESULT", next: () => "WOLF_VOTE" },
