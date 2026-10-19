@@ -1,5 +1,5 @@
 /**
- * 2D 마피아 게임 - Socket.io 타입 정의 (기능 명세 v0.5 기준)
+ * 2D 마피아 게임 - Socket.io 타입 정의 (기능 명세 v0.6 기준)
  *
  * 구성
  *  1. 공통: handshake / Ack / 에러 코드
@@ -13,7 +13,6 @@
 import type { Server, Socket } from "socket.io";
 
 import type {
-  AccusationNotice,
   ChatMessage,
   GameSettings,
   NightAction,
@@ -21,6 +20,7 @@ import type {
   PlayerId,
   PrivateNotice,
   PrivatePlayerState,
+  PublicDayVote,
   PublicGameOver,
   PublicGameState,
   RoomId,
@@ -71,12 +71,11 @@ export type ErrorCode =
   | "BAD_REQUEST"
   // 투표
   | "ALREADY_VOTED" // 낮 투표는 변경 불가
-  | "SEDATED" // 마취되어 투표 불가
+  | "SEDATED" // 마취되어 이번 밤 늑대 투표·능력 사용 불가
   // 능력
   | "NO_ABILITY"
   | "ABILITY_UNAVAILABLE" // 사용 완료, 쿨다운, 2일차 제한 등
-  | "TARGET_BLOCKED" // 의사: 이틀 연속 같은 대상
-  | "ACCUSE_NOT_ALLOWED" // 지목 모드 꺼짐/사용 불가 진영
+  | "TARGET_BLOCKED" // 의사·마취사: 연속 대상 제한 등
   | "NOT_SHOOTER"
   // 채팅
   | "CHAT_NOT_ALLOWED"
@@ -186,16 +185,12 @@ export interface MayorVotePayload {
 /* ---- 밤 ---- */
 
 export interface NightSubmitActionPayload {
-  action: NightAction;
+  /** null이면 능력 미사용 선택. 확정 전까지 변경 가능 */
+  action: NightAction | null;
 }
 
 export interface NightWolfVotePayload {
   targetId: PlayerId;
-}
-
-export interface NightAccusePayload {
-  /** 지목 모드. 자기 자신 불가. null이면 지목 취소 */
-  targetId: PlayerId | null;
 }
 
 /* ---- 낮 ---- */
@@ -225,12 +220,12 @@ export interface ChatSendPayload {
 export interface ClientToServerEvents {
   /* 로비 */
   "room:leave": (ack: AckCallback) => void;
-  "room:setReady": (p: RoomSetReadyPayload, ack: AckCallback) => void;
   "room:updateSettings": (
     p: RoomUpdateSettingsPayload,
     ack: AckCallback<RoomUpdateSettingsAckData>,
   ) => void;
   "room:start": (ack: AckCallback) => void;
+  "room:returnToLobby": (ack: AckCallback) => void;
 
   /* 재접속/새로고침 시 전체 상태 재요청 (AUTH-4) */
   "game:sync": (ack: AckCallback<GameSyncPayload>) => void;
@@ -238,11 +233,11 @@ export interface ClientToServerEvents {
   /* 게임 진행 */
   "mayor:vote": (p: MayorVotePayload, ack: AckCallback) => void;
 
+  /** NIGHT_ABILITY에서만 허용 */
   "night:submitAction": (p: NightSubmitActionPayload, ack: AckCallback) => void;
-  /** 선택 행동을 생략해도 완료 가능. 완료 후 밤 입력 변경 불가 */
-  "night:ready": (ack: AckCallback) => void;
+
+  /** WOLF_VOTE에서만 허용 */
   "night:wolfVote": (p: NightWolfVotePayload, ack: AckCallback) => void;
-  "night:accuse": (p: NightAccusePayload, ack: AckCallback) => void;
 
   "day:vote": (p: DayVotePayload, ack: AckCallback) => void;
 
@@ -274,18 +269,14 @@ export interface ChatReceivedPayload {
   message: ChatMessage;
 }
 
-/** 낮 투표 진행 현황 (안개여도 완료 여부는 공개 - 타이머 단축 반영) */
-export interface DayVoteProgressPayload {
-  votedIds: PlayerId[];
-  /** 안개면 null */
-  votes: Record<PlayerId, VoteChoice> | null;
-}
+/** 실시간 득표·완료 현황. 개별 투표 대상은 포함하지 않는다. */
+export type DayVoteProgressPayload = PublicDayVote;
 
 /** 시장 투표 진행 현황 */
 export interface MayorVoteProgressPayload {
   votedIds: PlayerId[];
-  /** 안개면 null */
-  votes: Record<PlayerId, VoteChoice> | null;
+  /** 시장 선거의 투표 현황 (낮 제거 투표와 별개) */
+  votes: Record<PlayerId, PlayerId>;
 }
 
 /** 낮 페이즈 10초 단축 발동 알림 (6.3) */
@@ -293,12 +284,6 @@ export interface TimerShortenedPayload {
   phase: Phase;
   phaseEndsAt: Timestamp;
   serverNow: Timestamp;
-}
-
-/** DAY 시작 시 지목 모드 문구 표시용 (PublicGameState.accusationNotice와 동일 값) */
-export interface AccusationNoticePayload {
-  day: number;
-  notice: AccusationNotice | null;
 }
 
 export interface RoomClosedPayload {
@@ -331,7 +316,7 @@ export interface ServerToClientEvents {
    */
   "game:private": (state: PrivatePlayerState) => void;
 
-  /** 개인 알림 (조사 결과, 마취 통지, 감염 통지, 마법사 추측 결과) */
+  /** 개인 알림 (조사·마취·감염·룰렛·마법사 추측 결과) */
   "game:notice": (notice: PrivateNotice) => void;
 
   /** 낮 투표 진행 현황 (가벼운 증분 업데이트) */
