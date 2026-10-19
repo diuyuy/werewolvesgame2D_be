@@ -313,7 +313,7 @@ export interface ShooterPhaseState {
 }
 
 export interface HunterPhaseState extends ShooterPhaseState {
-  /** null인 대상이 미제출인지 명시적 사격 포기인지 구분한다. */
+  /** 첫 유효 사격 제출 여부. null 제출은 불가하며, 시간 초과 미제출은 사격 포기. */
   submitted: boolean;
 }
 

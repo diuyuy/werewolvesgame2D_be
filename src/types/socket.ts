@@ -209,7 +209,7 @@ export interface DayVotePayload {
 /* ---- 사격 (HUNTER / DICTATOR) ---- */
 
 export interface ShootPayload {
-  /** null = 사격 포기 (사냥꾼은 사냥꾼만 사망) */
+  /** 독재자는 null로 사격 포기 가능. 사냥꾼은 null 제출 불가, 시간 초과 시 포기. */
   targetId: PlayerId | null;
 }
 

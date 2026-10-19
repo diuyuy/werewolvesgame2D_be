@@ -1,7 +1,11 @@
 import type { PhaseDef, PhaseName } from "../../types/game-engine.js";
 import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
+import { checkHunterComplete } from "../core/hunter/check-complete.js";
+import { handleHunterShoot } from "../core/hunter/handlers.js";
 import { nextHunterResult } from "../core/hunter/next.js";
+import { onEnterHunter } from "../core/hunter/on-enter.js";
+import { onExitHunter } from "../core/hunter/on-exit.js";
 import { checkMayorElectionComplete } from "../core/mayor/check-complete.js";
 import { handleMayorVote } from "../core/mayor/handlers.js";
 import { onEnterMayorElection } from "../core/mayor/on-enter.js";
@@ -65,7 +69,15 @@ export const phaseList: PhaseDef[] = [
     next: () => "NIGHT_RESULT",
   },
   { name: "NIGHT_RESULT", next: nextNightResult },
-  { name: "HUNTER", duration: 30_000, next: () => "HUNTER_RESULT" },
+  {
+    name: "HUNTER",
+    duration: 30_000,
+    onEnter: onEnterHunter,
+    onExit: onExitHunter,
+    handlers: { "hunter:shoot": handleHunterShoot },
+    checkComplete: checkHunterComplete,
+    next: () => "HUNTER_RESULT",
+  },
   { name: "HUNTER_RESULT", next: nextHunterResult },
   { name: "DICTATOR", duration: 30_000, next: () => "DICTATOR_RESULT" },
   { name: "DICTATOR_RESULT", next: nextDictatorResult },
