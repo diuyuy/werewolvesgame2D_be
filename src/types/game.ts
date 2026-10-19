@@ -312,6 +312,11 @@ export interface ShooterPhaseState {
   targetId: PlayerId | null;
 }
 
+export interface HunterPhaseState extends ShooterPhaseState {
+  /** null인 대상이 미제출인지 명시적 사격 포기인지 구분한다. */
+  submitted: boolean;
+}
+
 export type InvestigationResult = {
   day: number;
   source: "GUARD" | "GRAVEKEEPER";
@@ -369,7 +374,7 @@ export interface GameState {
   mayorElection: MayorElectionState | null;
   night: NightState | null;
   dayVote: DayState | null;
-  hunter: ShooterPhaseState | null;
+  hunter: HunterPhaseState | null;
   dictator: ShooterPhaseState | null;
 
   /** 연쇄 사망 시 사냥꾼 사격 대기열. 현재 사격자는 hunter에 보관 */

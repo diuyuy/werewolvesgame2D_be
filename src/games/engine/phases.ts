@@ -1,12 +1,15 @@
 import type { PhaseDef, PhaseName } from "../../types/engine.js";
 import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
+import { handleHunterShoot } from "../core/hunter/handle-shoot.js";
 import { nextHunterResult } from "../core/hunter/next.js";
+import { onEnterHunter } from "../core/hunter/on-enter.js";
+import { onExitHunter } from "../core/hunter/on-exit.js";
+import { nextNightResult } from "../core/night/next.js";
 import { checkNightAbilityComplete } from "../core/night/night-ability/actions.js";
 import { handleSubmitNightAction } from "../core/night/night-ability/handle-submit-action.js";
 import { onEnterNightAbility } from "../core/night/night-ability/on-enter.js";
 import { onExitNightAbility } from "../core/night/night-ability/on-exit.js";
-import { nextNightResult } from "../core/night/next.js";
 import { handleWolfVote } from "../core/night/wolf-vote/handle-vote.js";
 import { onEnterWolfVote } from "../core/night/wolf-vote/on-enter.js";
 import { onExitWolfVote } from "../core/night/wolf-vote/on-exit.js";
@@ -62,11 +65,16 @@ export const phaseList: PhaseDef[] = [
   },
   {
     name: "NIGHT_RESULT",
+    duration: 5_000,
     next: nextNightResult,
   },
   {
     name: "HUNTER",
     duration: 30_000,
+    onEnter: onEnterHunter,
+    onExit: onExitHunter,
+    handlers: { "hunter:shoot": handleHunterShoot },
+    checkComplete: (state) => state.hunter?.submitted === true,
     next: () => "HUNTER_RESULT",
   },
   {
