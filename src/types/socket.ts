@@ -324,8 +324,6 @@ export interface ServerToClientEvents {
   "room:state": (state: RoomState) => void;
   "room:closed": (p: RoomClosedPayload) => void;
   "room:kicked": (p: RoomKickedPayload) => void;
-  /** 새 입장자를 제외한 기존 입장자에게 전송한다. */
-  "room:joined": (p: RoomJoinedPayload) => void;
 
   /**
    * 공개 상태 전체 갱신 (방 전체 브로드캐스트).

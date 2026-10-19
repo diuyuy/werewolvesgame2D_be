@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { Server } from "socket.io";
+import { registerHandlers } from "./handlers/register-handlers.js";
 import roomRoute from "./http/room.route.js";
 import { socketAuthMiddleware } from "./middleware/socket.middleware.js";
 import type { TypedServer } from "./types/socket.js";
@@ -45,3 +46,7 @@ const io: TypedServer = new Server(httpServer, {
 });
 
 io.use(socketAuthMiddleware);
+
+io.on("connect", async (socket) => {
+  await registerHandlers(socket);
+});
