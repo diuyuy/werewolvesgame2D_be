@@ -12,6 +12,7 @@ export class SessionService {
   /** 닉네임 길이·문자 제한 및 방 내 중복 검증은 별도로 수행한다. */
   createSession(nickname: string): Session {
     const normalizedNickname = nickname.trim();
+
     if (!normalizedNickname) {
       throw new Error("Nickname must not be empty");
     }

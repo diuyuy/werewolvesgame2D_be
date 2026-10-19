@@ -3,7 +3,13 @@ import { GameEngine } from "../games/engine/game-engine.js";
 import type { GameState, PlayerState, RoomId } from "../types/game.js";
 import { ApplicationError } from "./application-error.js";
 
-export interface Room {
+export interface RoomMetadata {
+  title: string;
+  maxPlayers: number;
+  isPrivate: boolean;
+}
+
+export interface Room extends RoomMetadata {
   gameEngine: GameEngine;
   players: Record<string, PlayerState>;
   state: GameState;
@@ -17,13 +23,14 @@ interface RoomManagerEvents {
 export class RoomManager extends EventEmitter<RoomManagerEvents> {
   private readonly rooms = new Map<RoomId, Room>();
 
-  create(state: GameState): Room {
+  create(state: GameState, metadata: RoomMetadata): Room {
     const roomId = state.roomId;
     if (this.rooms.has(roomId)) {
       throw new Error(`Room already exists: ${roomId}`);
     }
 
     const room: Room = {
+      ...metadata,
       gameEngine: new GameEngine(state),
       players: state.players,
       state,
@@ -67,6 +74,10 @@ export class RoomManager extends EventEmitter<RoomManagerEvents> {
         "NICKNAME_TAKEN",
         "Nickname is already used in this room",
       );
+    }
+
+    if (Object.keys(room.players).length >= room.maxPlayers) {
+      throw new ApplicationError("ROOM_FULL", "Room is full");
     }
 
     player.seatIndex = room.state.seatOrder.length;
