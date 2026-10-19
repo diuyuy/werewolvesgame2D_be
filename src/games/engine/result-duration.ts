@@ -1,0 +1,121 @@
+import type {
+  DeathCause,
+  DeathRecord,
+  GameState,
+} from "../../types/game.js";
+
+// 프런트 연출 설정과 동일한 값(ms). 프런트 타이밍 변경 시 함께 갱신한다.
+const DEATH_SCENE = {
+  focusMs: 700,
+  holdMs: 500,
+  returnMs: 600,
+  tipMs: 200,
+  settleMs: 260,
+};
+const SHOT_SCENE = {
+  aimHoldMs: 700,
+  recoilMs: 90,
+  recoilReturnMs: 280,
+  weaponFadeMs: 200,
+  holdMs: 400,
+};
+const ANNOUNCEMENT_TOTAL_MS = 3000 + 200;
+const FOCUS_FRAME_MS =
+  DEATH_SCENE.focusMs + DEATH_SCENE.holdMs + DEATH_SCENE.returnMs;
+const HEAL_SCENE_MS = FOCUS_FRAME_MS + 1400 + 1100;
+
+/** 사망 원인별 효과가 끝날 때까지 걸리는 시간. 효과가 없는 원인은 0. */
+function deathEffectMs(cause: DeathCause): number {
+  switch (cause) {
+    case "WOLF_ATTACK":
+    case "WHITE_WOLF_ATTACK":
+      // slashMs + staggerMs * (count - 1) + holdMs + fadeMs
+      return 110 + 70 * (3 - 1) + 300 + 300;
+    case "DEATH_POTION":
+      // durationMs + lifespan.max
+      return 1300 + 1000;
+    case "WIZARD_GUESS":
+    case "WIZARD_BACKFIRE":
+      // flickers * (flickerMs + gapMs)
+      return 3 * (70 + 50);
+    default:
+      return 0;
+  }
+}
+
+/** 사냥꾼은 총을 들며, 사냥꾼·블라인드 모드는 진영 알림을 생략한다. */
+function deathSceneMs(death: DeathRecord, blind: boolean): number {
+  const isHunter = death.roleAtDeath === "HUNTER";
+  const pose = isHunter
+    ? SHOT_SCENE.weaponFadeMs
+    : DEATH_SCENE.tipMs + DEATH_SCENE.settleMs;
+  const announce = !isHunter && !blind ? ANNOUNCEMENT_TOTAL_MS : 0;
+  return FOCUS_FRAME_MS + deathEffectMs(death.cause) + pose + announce;
+}
+
+/** 프런트 nightResultSceneMs와 동일한 밤 결과 연출 전체 시간(상한). */
+export function nightResultSceneMs(state: GameState): number {
+  const result = state.lastNightResult;
+  if (!result) return 0;
+
+  const { protectedId, healedIds, deaths } = result;
+  const savedCount = new Set(
+    protectedId ? [protectedId, ...healedIds] : healedIds,
+  ).size;
+
+  const deathsMs =
+    deaths.length === 0
+      ? ANNOUNCEMENT_TOTAL_MS
+      : deaths.reduce(
+          (sum, death) => sum + deathSceneMs(death, state.settings.modes.blind),
+          0,
+        );
+  return savedCount * HEAL_SCENE_MS + deathsMs;
+}
+
+/** 처형자가 없으면 미처형 알림만 보여 준다. */
+export function voteResultSceneMs(state: GameState): number {
+  const killedId = state.lastVoteResult?.killedId;
+  const death = killedId ? state.players[killedId]?.death : null;
+  return death
+    ? deathSceneMs(death, state.settings.modes.blind)
+    : ANNOUNCEMENT_TOTAL_MS;
+}
+
+/** 프런트 playShotResult와 동일한 사격 결과 연출 전체 시간(상한). */
+export function shotResultSceneMs(state: GameState): number {
+  const isHunter = state.phase === "HUNTER_RESULT";
+  const shot = isHunter ? state.hunter : state.dictator;
+  if (!shot) return 0;
+
+  // 공개 lastShotResult와 동일하게 이번 사격 페이즈의 사망만 집계한다.
+  const deaths = state.deaths.filter(
+    (death) =>
+      death.day === state.day &&
+      death.phase === (isHunter ? "HUNTER" : "DICTATOR"),
+  );
+  const backfire = deaths.find((death) => death.playerId === shot.shooterId);
+  const hits = deaths.filter((death) => death.playerId !== shot.shooterId);
+  const collapseMs = DEATH_SCENE.tipMs + DEATH_SCENE.settleMs;
+  const fireMs = shot.targetId
+    ? Math.max(
+        SHOT_SCENE.recoilMs + SHOT_SCENE.recoilReturnMs,
+        ...hits.map((death) => deathEffectMs(death.cause) + collapseMs),
+      )
+    : 0;
+  const shooterMs = backfire
+    ? deathEffectMs(backfire.cause) + collapseMs
+    : SHOT_SCENE.weaponFadeMs + (isHunter ? collapseMs : 0);
+  const announceMs = state.settings.modes.blind
+    ? 0
+    : hits.length * ANNOUNCEMENT_TOTAL_MS;
+
+  return (
+    SHOT_SCENE.aimHoldMs +
+    fireMs +
+    SHOT_SCENE.holdMs +
+    shooterMs +
+    SHOT_SCENE.holdMs +
+    announceMs
+  );
+}

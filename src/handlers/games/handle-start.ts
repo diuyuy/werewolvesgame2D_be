@@ -1,6 +1,7 @@
 import { requireHost, requireLobby } from "../../application/room-service.js";
 import { validateRoomSettings } from "../../application/room-settings.js";
 import type { AckCallback, TypedServerSocket } from "../../types/socket.js";
+import { broadcastRoom } from "../room/common.js";
 import { broadcastGame, runGameHandler } from "./common.js";
 
 export function handleStart(socket: TypedServerSocket, ack: AckCallback): void {
@@ -33,6 +34,9 @@ export function handleStart(socket: TypedServerSocket, ack: AckCallback): void {
       return;
     }
     room.gameEngine.phaseMachine.enterPhase("ROLE_REVEAL");
+
+    // 방 상태(status: IN_GAME)를 먼저 알려 클라이언트가 게임 화면으로 넘어가게 한다.
+    broadcastRoom(socket, room);
     broadcastGame(socket, room);
 
     ack({ ok: true });

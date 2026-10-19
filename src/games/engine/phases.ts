@@ -33,6 +33,11 @@ import { handleWolfVote } from "../core/night/wolf-vote/handlers.js";
 import { onEnterWolfVote } from "../core/night/wolf-vote/on-enter.js";
 import { onExitWolfVote } from "../core/night/wolf-vote/on-exit.js";
 import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
+import {
+  nightResultSceneMs,
+  shotResultSceneMs,
+  voteResultSceneMs,
+} from "./result-duration.js";
 
 /** TODO: next, checkComplete, handlers, onEnter, onExit의 게임 규칙 구현. */
 function pendingNext(): PhaseName {
@@ -58,10 +63,10 @@ export const phaseList: PhaseDef[] = [
     checkComplete: checkMayorElectionComplete,
     next: () => "MAYOR_RESULT",
   },
-  { name: "MAYOR_RESULT", duration: 5000, next: () => "WOLF_VOTE" },
+  { name: "MAYOR_RESULT", duration: 3500, next: () => "WOLF_VOTE" },
   {
     name: "WOLF_VOTE",
-    duration: (state) => state.settings.phaseDurations.WOLF_VOTE * 1000,
+    duration: (state) => state.settings.phaseDurations.WOLF_VOTE * 1000 + 2_000,
     completionDelay: (state) =>
       getEligibleWolfVoters(state).length === 0 ? 4000 : 3000,
     onEnter: onEnterWolfVote,
@@ -72,7 +77,8 @@ export const phaseList: PhaseDef[] = [
   },
   {
     name: "NIGHT_ABILITY",
-    duration: (state) => state.settings.phaseDurations.NIGHT_ABILITY * 1000,
+    duration: (state) =>
+      state.settings.phaseDurations.NIGHT_ABILITY * 1000 + 2_000,
     completionDelay: 3000,
     onEnter: onEnterNightAbility,
     onExit: onExitNightAbility,
@@ -80,7 +86,11 @@ export const phaseList: PhaseDef[] = [
     checkComplete: checkNightAbilityComplete,
     next: () => "NIGHT_RESULT",
   },
-  { name: "NIGHT_RESULT", next: nextNightResult },
+  {
+    name: "NIGHT_RESULT",
+    duration: nightResultSceneMs,
+    next: nextNightResult,
+  },
   {
     name: "HUNTER",
     duration: 30_000,
@@ -90,7 +100,11 @@ export const phaseList: PhaseDef[] = [
     checkComplete: checkHunterComplete,
     next: () => "HUNTER_RESULT",
   },
-  { name: "HUNTER_RESULT", next: nextHunterResult },
+  {
+    name: "HUNTER_RESULT",
+    duration: shotResultSceneMs,
+    next: nextHunterResult,
+  },
   {
     name: "DICTATOR",
     duration: 30_000,
@@ -100,7 +114,11 @@ export const phaseList: PhaseDef[] = [
     checkComplete: checkDictatorComplete,
     next: () => "DICTATOR_RESULT",
   },
-  { name: "DICTATOR_RESULT", next: nextDictatorResult },
+  {
+    name: "DICTATOR_RESULT",
+    duration: shotResultSceneMs,
+    next: nextDictatorResult,
+  },
   {
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1000,
@@ -112,6 +130,10 @@ export const phaseList: PhaseDef[] = [
     checkComplete: checkDayComplete,
     next: () => "VOTE_RESULT",
   },
-  { name: "VOTE_RESULT", next: nextVoteResult },
+  {
+    name: "VOTE_RESULT",
+    duration: voteResultSceneMs,
+    next: nextVoteResult,
+  },
   { name: "GAME_OVER", onEnter: onEnterGameOver, next: pendingNext },
 ];
