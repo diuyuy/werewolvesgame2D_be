@@ -108,6 +108,7 @@ export type RoomStatus = "LOBBY" | "IN_GAME";
 /** 방 목록용 요약 (REST 목록 응답에도 동일하게 사용) */
 export interface RoomSummary {
   roomId: RoomId;
+  roomCode: string;
   title: string;
   maxPlayers: number;
   playerCount: number;

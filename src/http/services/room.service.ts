@@ -28,6 +28,7 @@ function createRoomCode(): string {
 function toSummary(room: Room) {
   return {
     roomId: room.state.roomId,
+    roomCode: room.state.roomCode,
     title: room.title,
     maxPlayers: room.maxPlayers,
     playerCount: Object.keys(room.players).length,
