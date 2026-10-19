@@ -368,7 +368,7 @@ export interface GameState {
   phaseStartedAt: Timestamp;
   /** 타이머 없는 페이즈는 null */
   phaseEndsAt: Timestamp | null;
-  /** 1일차부터 시작. 밤/낮이 같은 day 값을 공유 (N일차 밤 → N일차 낮) */
+  /** 1일차부터 시작. 낮/밤이 같은 day 값을 공유 (N일차 낮 → N일차 밤) */
   day: number;
 
   players: Record<PlayerId, PlayerState>;

@@ -7,6 +7,11 @@ import { handleMayorVote } from "../core/mayor/handlers.js";
 import { onEnterMayorElection } from "../core/mayor/on-enter.js";
 import { onExitMayorElection } from "../core/mayor/on-exit.js";
 import { nextNightResult } from "../core/night/next.js";
+import { checkWolfVoteComplete } from "../core/night/wolf-vote/check-complete.js";
+import { getEligibleWolfVoters } from "../core/night/wolf-vote/eligible-voters.js";
+import { handleWolfVote } from "../core/night/wolf-vote/handlers.js";
+import { onEnterWolfVote } from "../core/night/wolf-vote/on-enter.js";
+import { onExitWolfVote } from "../core/night/wolf-vote/on-exit.js";
 import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 
 /** TODO: next, checkComplete, handlers, onEnter, onExit의 게임 규칙 구현. */
@@ -33,11 +38,16 @@ export const phaseList: PhaseDef[] = [
     checkComplete: checkMayorElectionComplete,
     next: () => "MAYOR_RESULT",
   },
-  { name: "MAYOR_RESULT", next: () => "WOLF_VOTE" },
+  { name: "MAYOR_RESULT", duration: 5000, next: () => "WOLF_VOTE" },
   {
     name: "WOLF_VOTE",
     duration: (state) => state.settings.phaseDurations.WOLF_VOTE * 1000,
-    completionDelay: 3000,
+    completionDelay: (state) =>
+      getEligibleWolfVoters(state).length === 0 ? 4000 : 3000,
+    onEnter: onEnterWolfVote,
+    onExit: onExitWolfVote,
+    handlers: { "night:wolfVote": handleWolfVote },
+    checkComplete: checkWolfVoteComplete,
     next: () => "NIGHT_ABILITY",
   },
   {
