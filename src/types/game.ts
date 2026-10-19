@@ -37,7 +37,10 @@ export type Phase =
   | "GAME_OVER";
 
 /** 타이머가 있는 페이즈 (방장이 시간 설정 가능) */
-export type TimedPhase = Exclude<Phase, "LOBBY" | "GAME_OVER">;
+export type TimedPhase = Extract<
+  Phase,
+  "MAYOR_ELECTION" | "WOLF_VOTE" | "NIGHT_ABILITY" | "DAY"
+>;
 
 export type Team = "CITIZEN" | "WEREWOLF" | "INDEPENDENT";
 
