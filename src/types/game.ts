@@ -261,8 +261,8 @@ export interface PendingDayEffects {
   agitationVotes: Record<PlayerId, number>;
   /** 도박사별 추첨 결과. 키가 없으면 기본 1표. 본인에게만 공개 */
   gamblerResults: Record<PlayerId, RouletteResult>;
-  /** DICTATOR 페이즈에서 사격할 독재자 대기열 */
-  dictatorIds: PlayerId[];
+  /** DICTATOR 페이즈에서 사격할 독재자. 게임당 최대 1명 */
+  dictatorId: PlayerId | null;
   /** 검은 늑대 감염 성공 시 전체 공지 */
   infectionNotice: boolean;
   /** DAY 시작 시 공개. 공개 시점·스냅샷 기준은 명세상 [확인 필요] */
@@ -313,6 +313,11 @@ export interface ShooterPhaseState {
 }
 
 export interface HunterPhaseState extends ShooterPhaseState {
+  /** null인 대상이 미제출인지 명시적 사격 포기인지 구분한다. */
+  submitted: boolean;
+}
+
+export interface DictatorPhaseState extends ShooterPhaseState {
   /** null인 대상이 미제출인지 명시적 사격 포기인지 구분한다. */
   submitted: boolean;
 }
@@ -375,7 +380,7 @@ export interface GameState {
   night: NightState | null;
   dayVote: DayState | null;
   hunter: HunterPhaseState | null;
-  dictator: ShooterPhaseState | null;
+  dictator: DictatorPhaseState | null;
 
   /** 연쇄 사망 시 사냥꾼 사격 대기열. 현재 사격자는 hunter에 보관 */
   pendingHunterIds: PlayerId[];

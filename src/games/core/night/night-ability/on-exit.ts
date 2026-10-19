@@ -94,7 +94,7 @@ export function onExitNightAbility(state: GameState): void {
           (effects.agitationVotes[action.targetId] ?? 0) + 1;
         break;
       case "DICTATOR_ACTIVATE":
-        effects.dictatorIds.push(player.id);
+        effects.dictatorId = player.id;
         if (ability?.role === "DICTATOR") ability.used = true;
         break;
       case "INFORMANT_REVEAL":

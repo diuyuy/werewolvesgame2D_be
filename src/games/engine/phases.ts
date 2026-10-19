@@ -1,6 +1,9 @@
 import type { PhaseDef, PhaseName } from "../../types/engine.js";
 import { nextVoteResult } from "../core/day/next.js";
+import { handleDictatorShoot } from "../core/dictator/handle-shoot.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
+import { onEnterDictator } from "../core/dictator/on-enter.js";
+import { onExitDictator } from "../core/dictator/on-exit.js";
 import { handleHunterShoot } from "../core/hunter/handle-shoot.js";
 import { nextHunterResult } from "../core/hunter/next.js";
 import { onEnterHunter } from "../core/hunter/on-enter.js";
@@ -84,6 +87,10 @@ export const phaseList: PhaseDef[] = [
   {
     name: "DICTATOR",
     duration: 30_000,
+    onEnter: onEnterDictator,
+    onExit: onExitDictator,
+    handlers: { "dictator:shoot": handleDictatorShoot },
+    checkComplete: (state) => state.dictator?.submitted === true,
     next: () => "DICTATOR_RESULT",
   },
   {

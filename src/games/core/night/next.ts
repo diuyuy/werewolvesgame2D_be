@@ -1,5 +1,6 @@
 import type { PhaseName } from "../../../types/engine.js";
 import type { GameState } from "../../../types/game.js";
+import { getPendingDictatorId } from "../dictator/pending.js";
 import { isGameOver } from "../is-game-over.js";
 
 /** 밤 사망 처리가 확정된 상태에서 다음 페이즈를 결정한다. */
@@ -8,10 +9,7 @@ export function nextNightResult(state: GameState): PhaseName {
   if (state.pendingHunterIds.length > 0) return "HUNTER";
   if (isGameOver(state)) return "GAME_OVER";
 
-  const hasPendingDictator = state.pendingDayEffects.dictatorIds.some(
-    (playerId) => state.players[playerId]?.alive,
-  );
-  if (hasPendingDictator) return "DICTATOR";
+  if (getPendingDictatorId(state) !== null) return "DICTATOR";
 
   return "DAY";
 }

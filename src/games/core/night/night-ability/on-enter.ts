@@ -15,7 +15,7 @@ export function onEnterNightAbility(state: GameState): void {
   state.pendingDayEffects = {
     agitationVotes: {},
     gamblerResults: {},
-    dictatorIds: [],
+    dictatorId: null,
     infectionNotice: false,
     informantReveals: [],
     engineerDetections: [],
