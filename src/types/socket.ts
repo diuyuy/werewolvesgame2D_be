@@ -16,9 +16,9 @@ import type {
   ChatMessage,
   GameSettings,
   NightAction,
+  NightActionResult,
   Phase,
   PlayerId,
-  PrivateNotice,
   PrivatePlayerState,
   PublicDayVote,
   PublicGameOver,
@@ -190,10 +190,7 @@ export interface NightSubmitActionPayload {
 }
 
 /** 조사·룰렛의 즉시 결과. 다른 능력이나 미사용 선택은 data 없이 성공 응답. */
-export type NightSubmitActionAckData = Extract<
-  PrivateNotice,
-  { type: "INVESTIGATION" | "GAMBLER_RESULT" }
->;
+export type NightSubmitActionAckData = NightActionResult;
 
 export interface NightWolfVotePayload {
   targetId: PlayerId;
@@ -324,9 +321,6 @@ export interface ServerToClientEvents {
    * 페이즈 진입·동기화 시, 또는 해당 플레이어의 개인 상태가 바뀔 때 전송.
    */
   "game:private": (state: PrivatePlayerState) => void;
-
-  /** 개인 알림 (조사·마취·감염·룰렛·마법사 추측 결과) */
-  "game:notice": (notice: PrivateNotice) => void;
 
   /** 낮 투표 진행 현황 (가벼운 증분 업데이트) */
   "day:voteProgress": (p: DayVoteProgressPayload) => void;

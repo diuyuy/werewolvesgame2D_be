@@ -16,6 +16,7 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
   private running = false;
   private completionScheduled = false;
   private generation = 0;
+  private entering = false;
 
   constructor(
     private readonly state: GameState,
@@ -51,14 +52,20 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
     this.state.phaseStartedAt = this.scheduler.now();
     this.state.phaseEndsAt = null;
 
-    phase.onEnter?.(this.state);
+    // 진입 중 마감 단축은 최종 phase:changed 상태에 포함한다.
+    this.entering = true;
+    try {
+      phase.onEnter?.(this.state);
 
-    if (phase.duration !== undefined) {
-      const duration = this.resolveTiming(phase.duration);
-      this.state.phaseEndsAt = this.scheduler.now() + duration;
-      this.setAdvanceTimer(duration, "timeout");
+      if (phase.duration !== undefined) {
+        const duration = this.resolveTiming(phase.duration);
+        this.state.phaseEndsAt = this.scheduler.now() + duration;
+        this.setAdvanceTimer(duration, "timeout");
+      }
+      this.checkEarlyExit();
+    } finally {
+      this.entering = false;
     }
-    this.checkEarlyExit();
   }
 
   advance(reason: TransitionReason = "manual"): void {
@@ -70,8 +77,9 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
     this.clearTimer();
     phase.onExit?.(this.state);
 
-    this.emit("phase:changed", { from: phase.name, to: next, reason });
     this.enterPhase(next);
+    // 구독자는 onEnter 및 최종 마감 설정이 끝난 상태를 읽는다.
+    this.emit("phase:changed", { from: phase.name, to: next, reason });
   }
 
   checkEarlyExit(): void {
@@ -89,7 +97,9 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
     if (!this.running || this.completionScheduled) return;
 
     const delay = this.resolveTiming(delayMs);
-    const deadline = this.scheduler.now() + delay;
+    const changedAt = this.scheduler.now();
+    const deadline = changedAt + delay;
+    const previousEndsAt = this.state.phaseEndsAt;
     this.completionScheduled = true;
 
     if (this.state.phaseEndsAt !== null && deadline >= this.state.phaseEndsAt) {
@@ -99,6 +109,15 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
     this.clearTimer();
     this.state.phaseEndsAt = deadline;
     this.setAdvanceTimer(delay, "complete");
+
+    if (!this.entering) {
+      this.emit("phase:deadlineChanged", {
+        phase: this.state.phase,
+        previousEndsAt,
+        phaseEndsAt: deadline,
+        changedAt,
+      });
+    }
   }
 
   stop(): void {

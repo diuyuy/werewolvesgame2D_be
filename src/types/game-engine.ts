@@ -53,11 +53,21 @@ export interface ScheduledTask {
 }
 
 export interface PhaseMachineEvents {
+	/** 다음 페이즈 진입 및 마감 설정 완료 후 발행. 최초 start에서는 발행하지 않는다. */
 	"phase:changed": [
 		event: {
 			from: PhaseName;
 			to: PhaseName;
 			reason: TransitionReason;
+		},
+	];
+	/** 진입 완료 후 실제 마감이 앞당겨지거나 새로 생긴 경우에만 발행한다. */
+	"phase:deadlineChanged": [
+		event: {
+			phase: PhaseName;
+			previousEndsAt: Timestamp | null;
+			phaseEndsAt: Timestamp;
+			changedAt: Timestamp;
 		},
 	];
 }

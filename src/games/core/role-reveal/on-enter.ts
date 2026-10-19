@@ -112,5 +112,6 @@ export const onEnterRoleReveal: NonNullable<PhaseDef["onEnter"]> = (state) => {
     player.originalRole = role;
     player.ability = createAbility(role);
     player.lastNightInfected = false;
+    player.investigations = [];
   }
 };

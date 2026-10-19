@@ -179,6 +179,8 @@ export interface PlayerState {
   lastNightInfected: boolean;
 
   ability: AbilityState | null;
+  /** 본인에게만 공개하는 조사 당시 결과의 누적 스냅샷. */
+  investigations: InvestigationResult[];
 
   alive: boolean;
   death: DeathRecord | null;
@@ -330,20 +332,11 @@ export type InvestigationResult = {
   role: RoleId | null;
 };
 
-/** 플레이어 개인에게만 전달되는 알림 */
-export type PrivateNotice =
+/** 밤 능력 제출 ack로 반환하는 즉시 결과. 별도 개인 알림 이벤트는 없다. */
+export type NightActionResult =
   | { type: "INVESTIGATION"; result: InvestigationResult }
-  /** 적용되는 밤 시작 시 본인에게 통지 [확인 필요] */
-  | { type: "SEDATED"; day: number }
-  /** day는 효과가 적용되는 낮. 추첨 직후 본인에게 통지 */
-  | { type: "GAMBLER_RESULT"; day: number; result: RouletteResult }
-  | { type: "INFECTED"; day: number }
-  | {
-      type: "WIZARD_GUESS_RESULT";
-      day: number;
-      targetId: PlayerId;
-      success: boolean;
-    };
+  /** day는 효과가 적용되는 낮. 추첨 직후 ack로 반환 */
+  | { type: "GAMBLER_RESULT"; day: number; result: RouletteResult };
 
 export type Winner =
   | { team: "CITIZEN" }

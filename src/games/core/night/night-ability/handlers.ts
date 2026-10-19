@@ -102,13 +102,13 @@ export function handleNightSubmitAction(
 		return failure("ABILITY_UNAVAILABLE", "Ability is unavailable tonight");
 	}
 
-	let notice: NightSubmitActionAckData | undefined;
+	let resultData: NightSubmitActionAckData | undefined;
 	if (
 		action?.type === "GUARD_INVESTIGATE" ||
 		action?.type === "GRAVEKEEPER_INVESTIGATE"
 	) {
 		const target = state.players[action.targetId];
-		notice = {
+		resultData = {
 			type: "INVESTIGATION",
 			result: {
 				day: state.day,
@@ -118,6 +118,10 @@ export function handleNightSubmitAction(
 				role: target.role,
 			},
 		};
+		player.investigations = [
+			...player.investigations,
+			structuredClone(resultData.result),
+		];
 	} else if (action?.type === "GAMBLER_ROLL") {
 		const roll = randomInt(100);
 		const result: RouletteResult =
@@ -126,14 +130,14 @@ export function handleNightSubmitAction(
 			...state.pendingDayEffects.gamblerResults,
 			[player.id]: result,
 		};
-		notice = { type: "GAMBLER_RESULT", day: state.day, result };
+		resultData = { type: "GAMBLER_RESULT", day: state.day, result };
 	}
 	night.ability.actions = {
 		...night.ability.actions,
 		[player.id]: structuredClone(action),
 	};
-	if (notice) {
-		return { ok: true, data: notice };
+	if (resultData) {
+		return { ok: true, data: resultData };
 	}
 	return { ok: true };
 }

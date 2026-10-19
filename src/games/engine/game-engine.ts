@@ -25,9 +25,12 @@ export class GameEngine extends EventEmitter<PhaseMachineEvents> {
     this.phaseMachine.on("phase:changed", (event) => {
       this.emit("phase:changed", event);
     });
+    this.phaseMachine.on("phase:deadlineChanged", (event) => {
+      this.emit("phase:deadlineChanged", event);
+    });
   }
 
-  /** 이벤트 구독 후 명시적으로 시작한다. */
+  /** 구독 후 시작한다. 최초 상태는 호출부에서 start 완료 후 전송한다. */
   start(): void {
     if (this.disposed) throw new Error("Game engine is disposed");
     if (!this.phaseMachine.isRunning) this.phaseMachine.enterPhase();
