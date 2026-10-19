@@ -348,7 +348,9 @@ export type PrivateNotice =
 export type Winner =
   | { team: "CITIZEN" }
   | { team: "WEREWOLF" }
-  | { team: "INDEPENDENT"; playerId: PlayerId };
+  | { team: "INDEPENDENT"; playerId: PlayerId }
+  /** 전원 사망으로 승자가 없는 무승부 */
+  | { team: "DRAW" };
 
 export interface GameOverInfo {
   winner: Winner;

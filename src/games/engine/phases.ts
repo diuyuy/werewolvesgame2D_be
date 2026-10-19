@@ -1,4 +1,8 @@
 import type { PhaseDef, PhaseName } from "../../types/game-engine.js";
+import { nextVoteResult } from "../core/day/next.js";
+import { nextDictatorResult } from "../core/dictator/next.js";
+import { nextHunterResult } from "../core/hunter/next.js";
+import { nextNightResult } from "../core/night/next.js";
 
 /** TODO: next, checkComplete, handlers, onEnter, onExit의 게임 규칙 구현. */
 function pendingNext(): PhaseName {
@@ -27,17 +31,17 @@ export const phaseList: PhaseDef[] = [
     completionDelay: 3000,
     next: () => "NIGHT_RESULT",
   },
-  { name: "NIGHT_RESULT", next: pendingNext },
+  { name: "NIGHT_RESULT", next: nextNightResult },
   { name: "HUNTER", duration: 30_000, next: () => "HUNTER_RESULT" },
-  { name: "HUNTER_RESULT", next: pendingNext },
+  { name: "HUNTER_RESULT", next: nextHunterResult },
   { name: "DICTATOR", duration: 30_000, next: () => "DICTATOR_RESULT" },
-  { name: "DICTATOR_RESULT", next: pendingNext },
+  { name: "DICTATOR_RESULT", next: nextDictatorResult },
   {
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1000,
     completionDelay: 10_000,
     next: () => "VOTE_RESULT",
   },
-  { name: "VOTE_RESULT", next: pendingNext },
+  { name: "VOTE_RESULT", next: nextVoteResult },
   { name: "GAME_OVER", next: pendingNext },
 ];
