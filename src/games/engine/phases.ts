@@ -3,6 +3,7 @@ import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { nextHunterResult } from "../core/hunter/next.js";
 import { nextNightResult } from "../core/night/next.js";
+import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 
 /** TODO: next, checkComplete, handlers, onEnter, onExit의 게임 규칙 구현. */
 function pendingNext(): PhaseName {
@@ -12,7 +13,12 @@ function pendingNext(): PhaseName {
 /** 설정값은 초 단위이며 스케줄러에는 ms로 전달한다. 미정 시간은 생략한다. */
 export const phaseList: PhaseDef[] = [
   { name: "LOBBY", next: () => "ROLE_REVEAL" },
-  { name: "ROLE_REVEAL", next: () => "MAYOR_ELECTION" },
+  {
+    name: "ROLE_REVEAL",
+    duration: 5000,
+    onEnter: onEnterRoleReveal,
+    next: () => "MAYOR_ELECTION",
+  },
   {
     name: "MAYOR_ELECTION",
     duration: (state) => state.settings.phaseDurations.MAYOR_ELECTION * 1000,
