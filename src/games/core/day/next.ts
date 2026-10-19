@@ -2,6 +2,11 @@ import type { PhaseDef } from "../../../types/game-engine.js";
 
 /** 낮 투표 사망 확정 이후의 상태를 기준으로 다음 페이즈를 결정한다. */
 export const nextVoteResult: PhaseDef["next"] = (state) => {
+  // 사냥꾼의 사망 시 사격을 먼저 보장하고, 사격 결과에서 종료를 판정한다.
+  if (state.pendingHunterIds.length > 0) {
+    return "HUNTER";
+  }
+
   const survivors = Object.values(state.players).filter(
     (player) => player.alive,
   );
@@ -14,10 +19,6 @@ export const nextVoteResult: PhaseDef["next"] = (state) => {
     (survivors.length === 1 && survivors[0]?.team === "INDEPENDENT")
   ) {
     return "GAME_OVER";
-  }
-
-  if (state.pendingHunterIds.length > 0) {
-    return "HUNTER";
   }
 
   return "WOLF_VOTE";
