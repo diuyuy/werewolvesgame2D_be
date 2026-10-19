@@ -354,6 +354,8 @@ export interface GameOverInfo {
 /** 서버 내부 전체 게임 상태. 이 객체 자체는 절대 클라이언트로 보내지 않는다. */
 export interface GameState {
   roomId: RoomId;
+  /** 방 코드가 있는 경우 설정한다. */
+  roomCode: string;
   hostId: PlayerId;
   settings: GameSettings;
 

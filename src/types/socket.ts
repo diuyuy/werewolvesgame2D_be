@@ -11,7 +11,6 @@
  */
 
 import type { Server, Socket } from "socket.io";
-
 import type {
   ChatMessage,
   GameSettings,
@@ -227,9 +226,9 @@ export interface ClientToServerEvents {
     p: RoomUpdateSettingsPayload,
     ack: AckCallback<RoomUpdateSettingsAckData>,
   ) => void;
-  "room:start": (ack: AckCallback) => void;
   "room:returnToLobby": (ack: AckCallback) => void;
 
+  "game:start": (ack: AckCallback) => void;
   /* 재접속/새로고침 시 전체 상태 재요청 (AUTH-4) */
   "game:sync": (ack: AckCallback<GameSyncPayload>) => void;
 
@@ -302,13 +301,12 @@ export interface ServerErrorPayload extends SocketError {
 }
 
 export interface ServerToClientEvents {
+  /** 전환된 페이즈 이름만 전달한다. */
+  "game:phase-changed": (phase: Phase) => void;
+
   /* 로비 */
   "room:state": (state: RoomState) => void;
   "room:closed": (p: RoomClosedPayload) => void;
-
-  /* 게임 시작/동기화 */
-  "game:started": (sync: GameSyncPayload) => void;
-  "game:sync": (sync: GameSyncPayload) => void;
 
   /**
    * 공개 상태 전체 갱신 (방 전체 브로드캐스트).
