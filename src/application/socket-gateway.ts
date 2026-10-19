@@ -6,7 +6,7 @@ import {
   toPrivatePlayerState,
   toPublicGameState,
 } from "./game-state.js";
-import type { RoomManager } from "./room-manager.js";
+import type { RoomManager, RoomRemovalReason } from "./room-manager.js";
 import { sessionService } from "./session-service-instance.js";
 
 type PhaseChangedEvent = PhaseMachineEvents["phase:changed"][0];
@@ -26,7 +26,23 @@ export class SocketGateway {
   ): void => {
     this.attachRoom(roomId, engine);
   };
-  private readonly handleRoomRemoved = (roomId: RoomId): void => {
+  private readonly handleRoomRemoved = (
+    roomId: RoomId,
+    engine: GameEngine,
+    reason: RoomRemovalReason,
+  ): void => {
+    this.io.to(roomId).emit("room:closed", { reason });
+
+    for (const playerId of Object.keys(engine.state.players)) {
+      sessionService.setRoom(playerId, null);
+    }
+    for (const socket of this.io.sockets.sockets.values()) {
+      if (socket.data.roomId !== roomId) continue;
+      sessionService.setRoom(socket.data.playerId, null);
+      socket.data.roomId = null;
+      void socket.leave(roomId);
+    }
+
     this.detachRoom(roomId);
   };
 

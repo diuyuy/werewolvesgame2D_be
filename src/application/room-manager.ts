@@ -15,9 +15,15 @@ export interface Room extends RoomMetadata {
   state: GameState;
 }
 
+export type RoomRemovalReason = "EMPTY" | "HOST_CLOSED" | "SERVER";
+
 interface RoomManagerEvents {
   "room:created": [roomId: RoomId, gameEngine: GameEngine];
-  "room:removed": [roomId: RoomId, gameEngine: GameEngine];
+  "room:removed": [
+    roomId: RoomId,
+    gameEngine: GameEngine,
+    reason: RoomRemovalReason,
+  ];
 }
 
 export class RoomManager extends EventEmitter<RoomManagerEvents> {
@@ -95,11 +101,11 @@ export class RoomManager extends EventEmitter<RoomManagerEvents> {
     return deletedCount;
   }
 
-  remove(roomId: RoomId): boolean {
+  remove(roomId: RoomId, reason: RoomRemovalReason = "SERVER"): boolean {
     const room = this.rooms.get(roomId);
     if (!room) return false;
 
-    this.emit("room:removed", roomId, room.gameEngine);
+    this.emit("room:removed", roomId, room.gameEngine, reason);
     room.gameEngine.dispose();
 
     return this.rooms.delete(roomId);

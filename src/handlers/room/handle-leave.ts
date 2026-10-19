@@ -16,12 +16,11 @@ export function handleLeave(socket: TypedServerSocket, ack: AckCallback): void {
     const roomId = room.state.roomId;
     const empty = removeRoomPlayer(room, socket.data.playerId);
 
-    if (empty) socket.nsp.to(roomId).emit("room:closed", { reason: "EMPTY" });
+    if (empty) roomManager.remove(roomId, "EMPTY");
 
     detachPlayer(socket, roomId, socket.data.playerId);
 
-    if (empty) roomManager.remove(roomId);
-    else broadcastRoom(socket, room);
+    if (!empty) broadcastRoom(socket, room);
 
     ack({ ok: true });
   });

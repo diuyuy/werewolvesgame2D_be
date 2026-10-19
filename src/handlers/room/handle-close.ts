@@ -5,7 +5,7 @@ import {
   requireRoom,
 } from "../../application/room-service.js";
 import type { AckCallback, TypedServerSocket } from "../../types/socket.js";
-import { detachPlayer, runRoomHandler } from "./common.js";
+import { runRoomHandler } from "./common.js";
 
 export function handleClose(socket: TypedServerSocket, ack: AckCallback): void {
   runRoomHandler(socket, "room:close", ack, () => {
@@ -16,12 +16,7 @@ export function handleClose(socket: TypedServerSocket, ack: AckCallback): void {
 
     const roomId = room.state.roomId;
 
-    socket.nsp.to(roomId).emit("room:closed", { reason: "HOST_CLOSED" });
-
-    for (const playerId of Object.keys(room.players))
-      detachPlayer(socket, roomId, playerId);
-
-    roomManager.remove(roomId);
+    roomManager.remove(roomId, "HOST_CLOSED");
 
     ack({ ok: true });
   });
