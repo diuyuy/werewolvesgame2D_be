@@ -15,12 +15,7 @@ export function handleReturnToLobby(
 
     requireHost(room, socket.data.playerId);
 
-    const previousPhase = room.state.phase;
-
     returnRoomToLobby(room);
-
-    if (previousPhase !== "LOBBY")
-      socket.nsp.to(room.state.roomId).emit("game:phase-changed", "LOBBY");
 
     broadcastRoom(socket, room);
 

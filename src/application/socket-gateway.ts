@@ -3,7 +3,6 @@ import type { RoomId } from "../types/game.js";
 import type { PhaseMachineEvents } from "../types/game-engine.js";
 import type { TypedServer } from "../types/socket.js";
 import {
-  toGameOver,
   toPrivatePlayerState,
   toPublicGameState,
 } from "./game-state.js";
@@ -44,10 +43,10 @@ export class SocketGateway {
   attachRoom(roomId: RoomId, gameEngine: GameEngine): void {
     if (this.attachedRooms.has(roomId))
       throw new Error(`Socket gateway already attached to room: ${roomId}`);
-    const phaseChangedListener = (event: PhaseChangedEvent): void => {
+
+    const phaseChangedListener = (): void => {
       const state = gameEngine.state;
-      this.io.to(roomId).emit("game:phase-changed", event.to);
-      this.io.to(roomId).emit("game:state", toPublicGameState(state));
+
       for (const id of state.seatOrder) {
         const session = sessionService.getSessionByPlayerId(id);
         const socket = session?.socketId
@@ -56,10 +55,10 @@ export class SocketGateway {
         if (socket?.data.roomId === roomId && socket.data.playerId === id)
           socket.emit("game:private", toPrivatePlayerState(state, id));
       }
-      const over = toGameOver(state);
-      if (event.to === "GAME_OVER" && over)
-        this.io.to(roomId).emit("game:over", over);
+
+      this.io.to(roomId).emit("game:state", toPublicGameState(state));
     };
+
     const deadlineChangedListener = (event: DeadlineChangedEvent): void => {
       // 사격 제출은 ack만 반환하며, 직후 페이즈 전환으로 상태를 전달한다.
       if (event.phase === "HUNTER" || event.phase === "DICTATOR") return;

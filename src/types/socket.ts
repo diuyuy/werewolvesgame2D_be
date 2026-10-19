@@ -20,7 +20,6 @@ import type {
   PlayerId,
   PrivatePlayerState,
   PublicDayVote,
-  PublicGameOver,
   PublicGameState,
   RoomId,
   Timestamp,
@@ -322,9 +321,6 @@ export interface ServerErrorPayload extends SocketError {
 }
 
 export interface ServerToClientEvents {
-  /** 전환된 페이즈 이름만 전달한다. */
-  "game:phase-changed": (phase: Phase) => void;
-
   /* 로비 */
   "room:state": (state: RoomState) => void;
   "room:closed": (p: RoomClosedPayload) => void;
@@ -346,9 +342,6 @@ export interface ServerToClientEvents {
   "day:voteProgress": (p: DayVoteProgressPayload) => void;
   "mayor:voteProgress": (p: MayorVoteProgressPayload) => void;
   "game:timerShortened": (p: TimerShortenedPayload) => void;
-
-  /** 게임 종료 + 전원 직업 공개 */
-  "game:over": (p: PublicGameOver) => void;
 
   /* 채팅 */
   "chat:message": (p: ChatReceivedPayload) => void;
