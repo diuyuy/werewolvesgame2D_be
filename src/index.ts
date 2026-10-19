@@ -6,6 +6,7 @@ import { Server } from "socket.io";
 import { roomManager } from "./application/room-manager-instance.js";
 import { SocketGateway } from "./application/socket-gateway.js";
 import { registerHandlers } from "./handlers/register-handlers.js";
+import adminRoute from "./http/admin/admin.route.js";
 import roomRoute from "./http/room.route.js";
 import { socketAuthMiddleware } from "./middleware/socket.middleware.js";
 import type { TypedServer } from "./types/socket.js";
@@ -24,6 +25,7 @@ app.use("*", (c, next) => {
 });
 
 app.route("/rooms", roomRoute);
+app.route("/admin", adminRoute);
 
 app.get("/", (c) => {
   return c.text("Hello Hono!");

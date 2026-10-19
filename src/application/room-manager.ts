@@ -87,6 +87,14 @@ export class RoomManager extends EventEmitter<RoomManagerEvents> {
     return room;
   }
 
+  removeAll(): number {
+    let deletedCount = 0;
+    for (const roomId of [...this.rooms.keys()]) {
+      if (this.remove(roomId)) deletedCount += 1;
+    }
+    return deletedCount;
+  }
+
   remove(roomId: RoomId): boolean {
     const room = this.rooms.get(roomId);
     if (!room) return false;
