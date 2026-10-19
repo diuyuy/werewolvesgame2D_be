@@ -212,6 +212,11 @@ export interface DayVotePayload {
 
 /* ---- 사격 (HUNTER / DICTATOR) ---- */
 
+export interface AimPayload {
+  /** 사격자가 지금 겨누는 대상. 선택 해제 시 null. 실제 사격은 hunter:shoot / dictator:shoot로 한다. */
+  targetId: PlayerId | null;
+}
+
 export interface ShootPayload {
   /** 사냥꾼·독재자 모두 null 제출 불가. 시간 초과 미제출은 사격 없이 종료. 독재자는 자기 사격 불가. */
   targetId: PlayerId | null;
@@ -258,6 +263,11 @@ export interface ClientToServerEvents {
 
   "day:vote": (p: DayVotePayload, ack: AckCallback) => void;
 
+  /** HUNTER에서 사격자만 허용. 서버 검증 후 방 전체에 shooter:aim을 브로드캐스트한다. */
+  "hunter:aim": (p: AimPayload, ack: AckCallback) => void;
+  /** DICTATOR에서 사격자만 허용. */
+  "dictator:aim": (p: AimPayload, ack: AckCallback) => void;
+
   "hunter:shoot": (p: ShootPayload, ack: AckCallback) => void;
   "dictator:shoot": (p: ShootPayload, ack: AckCallback) => void;
 
@@ -278,6 +288,13 @@ export interface GameSyncPayload {
   me: PrivatePlayerState | null;
   /** 지금까지의 낮 채팅 (최근 N개). 늑대 진영이면 늑대 채팅은 me.night.wolfChat 참고 */
   dayChat: ChatMessage[];
+}
+
+export interface ShooterAimPayload {
+  /** 늦게 도착한 이벤트를 걸러 내기 위한 페이즈. HUNTER / DICTATOR. */
+  phase: Phase;
+  shooterId: PlayerId;
+  targetId: PlayerId | null;
 }
 
 /** 채팅 수신. channel로 UI 탭 분리 */
@@ -342,6 +359,9 @@ export interface ServerToClientEvents {
   "day:voteProgress": (p: DayVoteProgressPayload) => void;
   "mayor:voteProgress": (p: MayorVoteProgressPayload) => void;
   "game:timerShortened": (p: TimerShortenedPayload) => void;
+
+  /** 사격 페이즈에서 겨누는 대상이 바뀔 때마다 사격자 본인을 포함한 방 전체에 전송한다. */
+  "shooter:aim": (p: ShooterAimPayload) => void;
 
   /* 채팅 */
   "chat:message": (p: ChatReceivedPayload) => void;

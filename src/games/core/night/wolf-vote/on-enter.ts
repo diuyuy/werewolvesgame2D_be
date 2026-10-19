@@ -1,7 +1,11 @@
 import type { PhaseDef } from "../../../../types/game-engine.js";
 
-/** 이번 밤 입력과 이전 낮 효과만 초기화한다. */
+/** 다음 밤의 날짜를 반영하고, 이번 밤 입력과 이전 낮 효과를 초기화한다. */
 export const onEnterWolfVote: NonNullable<PhaseDef["onEnter"]> = (state) => {
+  // 첫날 밤은 유지하고, 낮 투표(사냥꾼 사격 포함) 이후에만 날짜를 넘긴다.
+  // 같은 밤에 재진입하더라도 날짜를 중복 증가시키지 않는다.
+  if (state.lastVoteResult?.day === state.day) state.day += 1;
+
   const pending = state.pendingNightEffects;
   const sedatedIds =
     pending?.day === state.day

@@ -1,6 +1,7 @@
 import type { TypedServerSocket } from "../types/socket.js";
 import { handleConnection } from "./connection/handle-connection.js";
 import { handleDisconnection } from "./connection/handler-disconnection.js";
+import { handleDictatorAim, handleHunterAim } from "./games/handle-aim.js";
 import {
   handleDictatorShoot,
   handleHunterShoot,
@@ -40,6 +41,12 @@ export async function registerHandlers(
     handleSubmitAction(socket, payload, ack),
   );
   socket.on("day:vote", (payload, ack) => handleDayVote(socket, payload, ack));
+  socket.on("hunter:aim", (payload, ack) =>
+    handleHunterAim(socket, payload, ack),
+  );
+  socket.on("dictator:aim", (payload, ack) =>
+    handleDictatorAim(socket, payload, ack),
+  );
   socket.on("hunter:shoot", (payload, ack) =>
     handleHunterShoot(socket, payload, ack),
   );
