@@ -301,6 +301,10 @@ export interface VoteResult {
 export interface NightResult {
   day: number;
   deaths: DeathRecord[];
+  /** 이번 밤 의사의 치료 대상. */
+  protectedId: PlayerId | null;
+  /** 마녀 회복의 물약으로 이번 밤 사망을 피한 대상. */
+  healedIds: PlayerId[];
 }
 
 export interface ShooterPhaseState {

@@ -2,7 +2,18 @@ import type { PhaseDef, PhaseName } from "../../types/engine.js";
 import { nextVoteResult } from "../core/day/next.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { nextHunterResult } from "../core/hunter/next.js";
+import { checkNightAbilityComplete } from "../core/night/night-ability/actions.js";
+import { handleSubmitNightAction } from "../core/night/night-ability/handle-submit-action.js";
+import { onEnterNightAbility } from "../core/night/night-ability/on-enter.js";
+import { onExitNightAbility } from "../core/night/night-ability/on-exit.js";
 import { nextNightResult } from "../core/night/next.js";
+import { handleWolfVote } from "../core/night/wolf-vote/handle-vote.js";
+import { onEnterWolfVote } from "../core/night/wolf-vote/on-enter.js";
+import { onExitWolfVote } from "../core/night/wolf-vote/on-exit.js";
+import {
+  checkWolfVoteComplete,
+  wolfVoteCompletionDelay,
+} from "../core/night/wolf-vote/voters.js";
 import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 
 /** 게임 규칙 구현 전까지 임의의 페이즈로 전환하지 않는다. */
@@ -32,13 +43,21 @@ export const phaseList: PhaseDef[] = [
   {
     name: "WOLF_VOTE",
     duration: (state) => state.settings.phaseDurations.WOLF_VOTE * 1_000,
-    completionDelay: 3_000,
+    completionDelay: wolfVoteCompletionDelay,
+    onEnter: onEnterWolfVote,
+    onExit: onExitWolfVote,
+    handlers: { "night:wolfVote": handleWolfVote },
+    checkComplete: checkWolfVoteComplete,
     next: () => "NIGHT_ABILITY",
   },
   {
     name: "NIGHT_ABILITY",
     duration: (state) => state.settings.phaseDurations.NIGHT_ABILITY * 1_000,
     completionDelay: 3_000,
+    onEnter: onEnterNightAbility,
+    onExit: onExitNightAbility,
+    handlers: { "night:submitAction": handleSubmitNightAction },
+    checkComplete: checkNightAbilityComplete,
     next: () => "NIGHT_RESULT",
   },
   {

@@ -185,7 +185,7 @@ export interface MayorVotePayload {
 /* ---- 밤 ---- */
 
 export interface NightSubmitActionPayload {
-  /** null이면 능력 미사용 선택. 확정 전까지 변경 가능 */
+  /** null이면 능력 미사용 선택. 첫 성공 제출로 확정되며 변경 불가. */
   action: NightAction | null;
 }
 
