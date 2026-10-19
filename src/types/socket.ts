@@ -88,7 +88,11 @@ export interface SocketError {
 
 export type Ack<T = void> =
   | (T extends void ? { ok: true } : { ok: true; data: T })
-  | { ok: false; error: SocketError };
+  | {
+      ok: false;
+      error: SocketError /** 설정 검증 실패 상세 사유 */;
+      issues?: SettingsIssue[];
+    };
 
 export type AckCallback<T = void> = (res: Ack<T>) => void;
 
@@ -174,7 +178,7 @@ export interface RoomUpdateSettingsPayload {
   settings: GameSettings;
 }
 
-/** 설정 변경 실패 시 상세 사유를 error 외에 함께 돌려줌 */
+/** 설정 변경 성공 시 issues는 빈 배열. 실패 시 Ack.issues에 상세 사유를 제공한다. */
 export interface RoomUpdateSettingsAckData {
   issues: SettingsIssue[];
 }
