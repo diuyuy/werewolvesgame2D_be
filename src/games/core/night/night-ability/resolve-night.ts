@@ -34,7 +34,7 @@ export function resolveNight(state: GameState): void {
     } else {
       night.ability.actions = { ...night.ability.actions, [player.id]: null };
     }
-    player.infectedLastNight = false;
+    player.lastNightInfected = false;
   }
 
   let protectedId: PlayerId | null = null;
@@ -206,7 +206,7 @@ export function resolveNight(state: GameState): void {
   if (infectionTargetId !== null && state.players[infectionTargetId]?.alive) {
     const target = state.players[infectionTargetId];
     target.team = "WEREWOLF";
-    target.infectedLastNight = true;
+    target.lastNightInfected = true;
 
     if (
       target.role === "DOCTOR" ||

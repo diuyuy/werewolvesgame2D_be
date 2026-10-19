@@ -176,7 +176,7 @@ export interface PlayerState {
   /** 게임 시작 시 배정된 직업 */
   originalRole: RoleId | null;
   /** 전날 밤 검은 늑대에게 감염되었는지 */
-  infectedLastNight: boolean;
+  lastNightInfected: boolean;
 
   ability: AbilityState | null;
 
@@ -564,6 +564,4 @@ export interface PrivatePlayerState {
 
   /** 경비병/묘지기 조사 결과 누적 */
   investigations: InvestigationResult[];
-  /** 아직 확인하지 않은 개인 알림 */
-  notices: PrivateNotice[];
 }
