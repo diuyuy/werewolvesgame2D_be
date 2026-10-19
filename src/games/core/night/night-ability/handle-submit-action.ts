@@ -1,11 +1,11 @@
 import { randomInt } from "node:crypto";
 import type { GameCmd } from "../../../../types/engine.js";
+import type { GameState, RouletteResult } from "../../../../types/game.js";
 import type {
-  GameState,
-  PrivateNotice,
-  RouletteResult,
-} from "../../../../types/game.js";
-import type { Ack, ErrorCode } from "../../../../types/socket.js";
+  Ack,
+  ErrorCode,
+  NightSubmitActionAckData,
+} from "../../../../types/socket.js";
 import { requireNight } from "../wolf-vote/voters.js";
 import {
   canUseNightAbility,
@@ -13,11 +13,17 @@ import {
   validateAction,
 } from "./actions.js";
 
-function failure(code: ErrorCode, message: string): Ack {
+function failure(
+  code: ErrorCode,
+  message: string,
+): Extract<Ack, { ok: false }> {
   return { ok: false, error: { code, message } };
 }
 
-export function handleSubmitNightAction(state: GameState, cmd: GameCmd): Ack {
+export function handleSubmitNightAction(
+  state: GameState,
+  cmd: GameCmd,
+): Ack<NightSubmitActionAckData | undefined> {
   if (cmd.type !== "night:submitAction")
     return failure("BAD_REQUEST", "Invalid command");
   if (state.phase !== "NIGHT_ABILITY")
@@ -62,7 +68,7 @@ export function handleSubmitNightAction(state: GameState, cmd: GameCmd): Ack {
     return failure("ABILITY_UNAVAILABLE", "No ability is available tonight");
   }
 
-  let notice: PrivateNotice | undefined;
+  let notice: NightSubmitActionAckData | undefined;
   if (
     action?.type === "GUARD_INVESTIGATE" ||
     action?.type === "GRAVEKEEPER_INVESTIGATE"
@@ -91,6 +97,7 @@ export function handleSubmitNightAction(state: GameState, cmd: GameCmd): Ack {
   if (notice) {
     state.privateNotices[player.id] ??= [];
     state.privateNotices[player.id].push(notice);
+    return { ok: true, data: notice };
   }
   return { ok: true };
 }

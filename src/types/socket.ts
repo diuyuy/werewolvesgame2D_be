@@ -189,6 +189,12 @@ export interface NightSubmitActionPayload {
   action: NightAction | null;
 }
 
+/** 조사·룰렛의 즉시 결과. 다른 능력이나 미사용 선택은 data 없이 성공 응답. */
+export type NightSubmitActionAckData = Extract<
+  PrivateNotice,
+  { type: "INVESTIGATION" | "GAMBLER_RESULT" }
+>;
+
 export interface NightWolfVotePayload {
   targetId: PlayerId;
 }
@@ -234,7 +240,10 @@ export interface ClientToServerEvents {
   "mayor:vote": (p: MayorVotePayload, ack: AckCallback) => void;
 
   /** NIGHT_ABILITY에서만 허용 */
-  "night:submitAction": (p: NightSubmitActionPayload, ack: AckCallback) => void;
+  "night:submitAction": (
+    p: NightSubmitActionPayload,
+    ack: AckCallback<NightSubmitActionAckData | undefined>,
+  ) => void;
 
   /** WOLF_VOTE에서만 허용 */
   "night:wolfVote": (p: NightWolfVotePayload, ack: AckCallback) => void;
