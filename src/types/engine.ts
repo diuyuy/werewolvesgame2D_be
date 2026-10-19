@@ -3,6 +3,7 @@ import type {
 	NightAction,
 	Phase,
 	PlayerId,
+	Timestamp,
 	VoteChoice,
 } from "./game.js";
 
@@ -26,6 +27,16 @@ export type GameCmd = { playerId: PlayerId } & (
 export type HandlerResult = unknown;
 export type PhaseTiming<TState> = number | ((state: TState) => number);
 
+/** 핸들러는 실제 변경이 확정된 경우에만 이벤트를 기록한다. */
+export type HandlerEvent =
+	| { type: "day:voteUpdated"; day: number }
+	| { type: "wolf:voteUpdated"; day: number }
+	| { type: "player:privateChanged"; playerId: PlayerId };
+
+export interface HandlerContext {
+	record(event: HandlerEvent): void;
+}
+
 export interface PhaseDef<TState = GameState, TCmd = GameCmd> {
 	name: PhaseName;
 	/** 스케줄러에 전달하는 시간은 milliseconds 단위. */
@@ -35,7 +46,10 @@ export interface PhaseDef<TState = GameState, TCmd = GameCmd> {
 	onExit?: (state: TState) => void;
 	/** 조기 종료 예약으로 실제 마감이 앞당겨진 경우에만 호출한다. */
 	onDeadlineShortened?: (state: TState) => void;
-	handlers?: Record<string, (state: TState, cmd: TCmd) => HandlerResult>;
+	handlers?: Record<
+		string,
+		(state: TState, cmd: TCmd, context?: HandlerContext) => HandlerResult
+	>;
 	checkComplete?: (state: TState) => boolean;
 	next: (state: TState, reason: TransitionReason) => PhaseName;
 }
@@ -48,14 +62,29 @@ export interface GameScheduler {
 	clearTimeout(handle: SchedulerHandle): void;
 }
 
-export interface PhaseChangedEvent {
-	from: PhaseName;
-	to: PhaseName;
-	reason: TransitionReason;
+export interface PhaseEnteredEvent {
+	phase: PhaseName;
+	day: number;
+	phaseStartedAt: Timestamp;
+	phaseEndsAt: Timestamp | null;
+	serverNow: Timestamp;
 }
 
-export interface GameDomainEvents {
-	"phase:changed": [event: PhaseChangedEvent];
+export interface PhaseDeadlineShortenedEvent extends PhaseEnteredEvent {
+	phaseEndsAt: Timestamp;
+}
+
+export interface PhaseMachineEvents {
+	/** onEnter, 타이머 설정 및 최초 조기 종료 검사가 모두 끝난 뒤 발행한다. */
+	"phase:entered": [event: PhaseEnteredEvent];
+	"phase:deadlineShortened": [event: PhaseDeadlineShortenedEvent];
+}
+
+export interface GameDomainEvents extends PhaseMachineEvents {
+	"day:voteUpdated": [event: { day: number }];
+	"wolf:voteUpdated": [event: { day: number }];
+	"player:privateChanged": [event: { playerId: PlayerId }];
+	"game:ended": [event: { endedAt: Timestamp }];
 }
 
 export interface ScheduledTask {

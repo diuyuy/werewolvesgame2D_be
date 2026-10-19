@@ -288,7 +288,7 @@ export interface MayorVoteProgressPayload {
   votes: Record<PlayerId, PlayerId>;
 }
 
-/** 낮 페이즈 10초 단축 발동 알림 (6.3) */
+/** 진행 중인 페이즈의 조기 종료로 마감이 단축된 경우의 알림. 낮은 10초 단축 (6.3). */
 export interface TimerShortenedPayload {
   phase: Phase;
   phaseEndsAt: Timestamp;
@@ -315,13 +315,13 @@ export interface ServerToClientEvents {
 
   /**
    * 공개 상태 전체 갱신 (방 전체 브로드캐스트).
-   * 페이즈 전환·사망·시장 변경 등 PublicGameState가 바뀔 때마다 전송.
+   * 페이즈 진입 및 명시적 동기화 시 전송. 투표 진행과 타이머 단축은 별도 이벤트로 전송.
    */
   "game:state": (state: PublicGameState) => void;
 
   /**
    * 개인 상태 갱신 (해당 소켓에만).
-   * 능력 사용 여부, 투표 가중치, 마취 여부 등이 바뀔 때 전송.
+   * 페이즈 진입·동기화 시, 또는 해당 플레이어의 개인 상태가 바뀔 때 전송.
    */
   "game:private": (state: PrivatePlayerState) => void;
 
@@ -346,11 +346,13 @@ export interface ServerToClientEvents {
 export type TypedServer = Server<
   ClientToServerEvents,
   ServerToClientEvents,
+  Record<string, never>,
   SocketData
 >;
 
 export type TypedServerSocket = Socket<
   ClientToServerEvents,
   ServerToClientEvents,
+  Record<string, never>,
   SocketData
 >;
