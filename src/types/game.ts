@@ -154,7 +154,7 @@ export type AbilityState =
     }
   | { role: "GRAVEKEEPER" }
   | { role: "AGITATOR" }
-  /** 공개가 완료되면 used를 true로 변경 */
+  /** 밤 결과 처리 시 used를 true로 변경. 실제 공개는 DAY 시작 시 수행 */
   | { role: "INFORMANT"; used: boolean }
   | { role: "ENGINEER" }
   | { role: "GAMBLER" }
@@ -392,7 +392,6 @@ export interface GameState {
   lastVoteResult: VoteResult | null;
 
   deaths: DeathRecord[];
-  privateNotices: Record<PlayerId, PrivateNotice[]>;
 
   gameOver: GameOverInfo | null;
 }

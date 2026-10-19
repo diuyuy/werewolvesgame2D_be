@@ -7,6 +7,10 @@ import { handleMayorVote } from "../core/mayor/handlers.js";
 import { onEnterMayorElection } from "../core/mayor/on-enter.js";
 import { onExitMayorElection } from "../core/mayor/on-exit.js";
 import { nextNightResult } from "../core/night/next.js";
+import { checkNightAbilityComplete } from "../core/night/night-ability/check-complete.js";
+import { handleNightSubmitAction } from "../core/night/night-ability/handlers.js";
+import { onEnterNightAbility } from "../core/night/night-ability/on-enter.js";
+import { onExitNightAbility } from "../core/night/night-ability/on-exit.js";
 import { checkWolfVoteComplete } from "../core/night/wolf-vote/check-complete.js";
 import { getEligibleWolfVoters } from "../core/night/wolf-vote/eligible-voters.js";
 import { handleWolfVote } from "../core/night/wolf-vote/handlers.js";
@@ -54,6 +58,10 @@ export const phaseList: PhaseDef[] = [
     name: "NIGHT_ABILITY",
     duration: (state) => state.settings.phaseDurations.NIGHT_ABILITY * 1000,
     completionDelay: 3000,
+    onEnter: onEnterNightAbility,
+    onExit: onExitNightAbility,
+    handlers: { "night:submitAction": handleNightSubmitAction },
+    checkComplete: checkNightAbilityComplete,
     next: () => "NIGHT_RESULT",
   },
   { name: "NIGHT_RESULT", next: nextNightResult },

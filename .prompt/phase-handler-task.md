@@ -2,7 +2,7 @@
 
 ## Instructions
 
-`src/games/core/night/wolf-vote` 디렉토리에 `src/games/engine/phases.ts`에 있는 "WOLF_VOTE" 페이즈의 onEnter, onExit, handlers 에 전달한 함수들 구현해주세요. 만약 구현할 필요 없을 시 생략하면 됩니다. 만약 명세에 명확하지 않은 내용이 있을 시 사용자에게 질문해주세요.
+`src/games/core/night/night-ability` 디렉토리에 `src/games/engine/phases.ts`에 있는 "NIGHT_ABILITY" 페이즈의 onEnter, onExit, handlers 에 전달한 함수들 구현해주세요. 만약 구현할 필요 없을 시 생략하면 됩니다. 만약 명세에 명확하지 않은 내용이 있을 시 사용자에게 질문해주세요.
 
 ## Reference
 
