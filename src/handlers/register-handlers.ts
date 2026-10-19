@@ -1,6 +1,18 @@
 import type { TypedServerSocket } from "../types/socket.js";
 import { handleConnection } from "./connection/handle-connection.js";
 import { handleDisconnection } from "./connection/handler-disconnection.js";
+import {
+  handleDictatorShoot,
+  handleHunterShoot,
+} from "./games/handle-shoot.js";
+import { handleStart } from "./games/handle-start.js";
+import { handleSubmitAction } from "./games/handle-submit-action.js";
+import { handleSync } from "./games/handle-sync.js";
+import {
+  handleDayVote,
+  handleMayorVote,
+  handleWolfVote,
+} from "./games/handle-votes.js";
 import { handleClose } from "./room/handle-close.js";
 import { handleKick } from "./room/handle-kick.js";
 import { handleLeave } from "./room/handle-leave.js";
@@ -8,19 +20,38 @@ import { handleReturnToLobby } from "./room/handle-return-to-lobby.js";
 import { handleUpdateSettings } from "./room/handle-update-settings.js";
 
 export async function registerHandlers(
-	socket: TypedServerSocket,
+  socket: TypedServerSocket,
 ): Promise<void> {
-	socket.on("disconnect", () => {
-		handleDisconnection(socket);
-	});
+  socket.on("disconnect", () => {
+    handleDisconnection(socket);
+  });
 
-	await handleConnection(socket);
+  await handleConnection(socket);
 
-	socket.on("room:leave", (ack) => handleLeave(socket, ack));
-	socket.on("room:close", (ack) => handleClose(socket, ack));
-	socket.on("room:kick", (payload, ack) => handleKick(socket, payload, ack));
-	socket.on("room:updateSettings", (payload, ack) =>
-		handleUpdateSettings(socket, payload, ack),
-	);
-	socket.on("room:returnToLobby", (ack) => handleReturnToLobby(socket, ack));
+  socket.on("game:start", (ack) => handleStart(socket, ack));
+  socket.on("game:sync", (ack) => handleSync(socket, ack));
+  socket.on("mayor:vote", (payload, ack) =>
+    handleMayorVote(socket, payload, ack),
+  );
+  socket.on("night:wolfVote", (payload, ack) =>
+    handleWolfVote(socket, payload, ack),
+  );
+  socket.on("night:submitAction", (payload, ack) =>
+    handleSubmitAction(socket, payload, ack),
+  );
+  socket.on("day:vote", (payload, ack) => handleDayVote(socket, payload, ack));
+  socket.on("hunter:shoot", (payload, ack) =>
+    handleHunterShoot(socket, payload, ack),
+  );
+  socket.on("dictator:shoot", (payload, ack) =>
+    handleDictatorShoot(socket, payload, ack),
+  );
+
+  socket.on("room:leave", (ack) => handleLeave(socket, ack));
+  socket.on("room:close", (ack) => handleClose(socket, ack));
+  socket.on("room:kick", (payload, ack) => handleKick(socket, payload, ack));
+  socket.on("room:updateSettings", (payload, ack) =>
+    handleUpdateSettings(socket, payload, ack),
+  );
+  socket.on("room:returnToLobby", (ack) => handleReturnToLobby(socket, ack));
 }

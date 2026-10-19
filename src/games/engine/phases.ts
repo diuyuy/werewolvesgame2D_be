@@ -1,10 +1,18 @@
 import type { PhaseDef, PhaseName } from "../../types/game-engine.js";
 import { nextVoteResult } from "../core/day/next.js";
+import {
+  checkDayComplete,
+  handleDayVote,
+  onDayDeadlineShortened,
+  onEnterDay,
+  onExitDay,
+} from "../core/day/voting.js";
 import { checkDictatorComplete } from "../core/dictator/check-complete.js";
 import { handleDictatorShoot } from "../core/dictator/handlers.js";
 import { nextDictatorResult } from "../core/dictator/next.js";
 import { onEnterDictator } from "../core/dictator/on-enter.js";
 import { onExitDictator } from "../core/dictator/on-exit.js";
+import { onEnterGameOver } from "../core/game-over/on-enter.js";
 import { checkHunterComplete } from "../core/hunter/check-complete.js";
 import { handleHunterShoot } from "../core/hunter/handlers.js";
 import { nextHunterResult } from "../core/hunter/next.js";
@@ -97,8 +105,13 @@ export const phaseList: PhaseDef[] = [
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1000,
     completionDelay: 10_000,
+    onEnter: onEnterDay,
+    onExit: onExitDay,
+    onDeadlineShortened: onDayDeadlineShortened,
+    handlers: { "day:vote": handleDayVote },
+    checkComplete: checkDayComplete,
     next: () => "VOTE_RESULT",
   },
   { name: "VOTE_RESULT", next: nextVoteResult },
-  { name: "GAME_OVER", next: pendingNext },
+  { name: "GAME_OVER", onEnter: onEnterGameOver, next: pendingNext },
 ];

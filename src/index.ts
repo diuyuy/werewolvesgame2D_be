@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { Server } from "socket.io";
+import { roomManager } from "./application/room-manager-instance.js";
+import { SocketGateway } from "./application/socket-gateway.js";
 import { registerHandlers } from "./handlers/register-handlers.js";
 import roomRoute from "./http/room.route.js";
 import { socketAuthMiddleware } from "./middleware/socket.middleware.js";
@@ -44,6 +46,8 @@ const io: TypedServer = new Server(httpServer, {
     credentials: true,
   },
 });
+
+new SocketGateway(io, roomManager);
 
 io.use(socketAuthMiddleware);
 

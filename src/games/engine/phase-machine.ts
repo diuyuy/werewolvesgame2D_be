@@ -109,6 +109,7 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
     this.clearTimer();
     this.state.phaseEndsAt = deadline;
     this.setAdvanceTimer(delay, "complete");
+    this.currentPhase.onDeadlineShortened?.(this.state);
 
     if (!this.entering) {
       this.emit("phase:deadlineChanged", {

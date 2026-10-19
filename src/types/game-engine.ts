@@ -34,6 +34,8 @@ export interface PhaseDef<TState = GameState, TCmd = GameCmd> {
   completionDelay?: PhaseTiming<TState>;
   onEnter?: (state: TState) => void;
   onExit?: (state: TState) => void;
+  /** 조기 종료로 실제 마감이 앞당겨지거나 새로 설정된 직후 호출한다. */
+  onDeadlineShortened?: (state: TState) => void;
   handlers?: Record<string, (state: TState, cmd: TCmd) => HandlerResult>;
   checkComplete?: (state: TState) => boolean;
   next: (state: TState, reason: TransitionReason) => PhaseName;
