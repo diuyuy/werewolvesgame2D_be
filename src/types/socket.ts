@@ -239,6 +239,8 @@ export interface ClientToServerEvents {
   "mayor:vote": (p: MayorVotePayload, ack: AckCallback) => void;
 
   "night:submitAction": (p: NightSubmitActionPayload, ack: AckCallback) => void;
+  /** 선택 행동을 생략해도 완료 가능. 완료 후 밤 입력 변경 불가 */
+  "night:ready": (ack: AckCallback) => void;
   "night:wolfVote": (p: NightWolfVotePayload, ack: AckCallback) => void;
   "night:accuse": (p: NightAccusePayload, ack: AckCallback) => void;
 

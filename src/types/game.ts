@@ -197,6 +197,8 @@ export interface ChatMessage {
 
 export interface NightState {
   day: number;
+  /** 밤 입력을 확정한 생존자. 확정 전에는 능력·투표·지목 수정 가능 */
+  readyIds: PlayerId[];
   /** 늑대 진영(하얀 늑대 포함) 제거 투표: 투표자 → 대상 */
   wolfVotes: Record<PlayerId, PlayerId>;
   wolfChat: ChatMessage[];
@@ -449,6 +451,8 @@ export interface PrivateAbilityView {
 }
 
 export interface PrivateNightView {
+  /** true이면 능력·투표·지목 수정 불가 (늑대 채팅은 가능) */
+  ready: boolean;
   /** 내가 제출한 능력 */
   submittedAction: NightAction | null;
   /** 지목 모드: 내가 지목한 대상 */
