@@ -396,10 +396,11 @@ export interface PublicPlayer {
   revealedTeam: Team | null;
 }
 
-/** 공개용 사망 정보 (사망 원인 포함, 직업 제외) */
+/** 공개용 사망 정보 (사망 원인 및 사냥꾼 여부 포함) */
 export interface PublicDeath {
   playerId: PlayerId;
   cause: DeathCause;
+  isHunter: boolean;
   /** 블라인드 모드면 null */
   team: Team | null;
 }
