@@ -34,6 +34,7 @@ import { onEnterWolfVote } from "../core/night/wolf-vote/on-enter.js";
 import { onExitWolfVote } from "../core/night/wolf-vote/on-exit.js";
 import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
 import {
+  dayAnnounceSceneMs,
   nightResultSceneMs,
   shotResultSceneMs,
   voteResultSceneMs,
@@ -118,6 +119,11 @@ export const phaseList: PhaseDef[] = [
     name: "DICTATOR_RESULT",
     duration: shotResultSceneMs,
     next: nextDictatorResult,
+  },
+  {
+    name: "DAY_ANNOUNCE",
+    duration: dayAnnounceSceneMs,
+    next: () => "DAY",
   },
   {
     name: "DAY",

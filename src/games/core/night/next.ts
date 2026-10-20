@@ -1,4 +1,5 @@
 import type { PhaseDef } from "../../../types/game-engine.js";
+import { nextDayPhase } from "../day/next-announce.js";
 
 /** 밤 사망·감염 확정 이후의 상태를 기준으로 다음 페이즈를 결정한다. */
 export const nextNightResult: PhaseDef["next"] = (state) => {
@@ -28,5 +29,5 @@ export const nextNightResult: PhaseDef["next"] = (state) => {
     return "DICTATOR";
   }
 
-  return "DAY";
+  return nextDayPhase(state);
 };

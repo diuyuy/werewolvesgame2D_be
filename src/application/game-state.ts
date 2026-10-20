@@ -45,6 +45,7 @@ export function toGameOver(state: GameState): PublicGameOver | null {
 export function toPublicGameState(state: GameState): PublicGameState {
 	const night = state.phase === "WOLF_VOTE" || state.phase === "NIGHT_ABILITY";
 	const dayVisible =
+		state.phase === "DAY_ANNOUNCE" ||
 		state.phase === "DAY" ||
 		state.phase === "VOTE_RESULT" ||
 		state.phase === "GAME_OVER" ||

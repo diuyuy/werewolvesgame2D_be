@@ -73,6 +73,26 @@ export function nightResultSceneMs(state: GameState): number {
   return savedCount * HEAL_SCENE_MS + deathsMs;
 }
 
+/** 감염 → 밀고자 순차 공개 → 엔지니어 장비 일괄 연출에 시작·끝 여유를 더한다. */
+export function dayAnnounceSceneMs(state: GameState): number {
+  const { infectionNotice, informantReveals, engineerDetections } =
+    state.pendingDayEffects;
+  if (
+    !infectionNotice &&
+    informantReveals.length === 0 &&
+    engineerDetections.length === 0
+  ) {
+    return 0;
+  }
+
+  return (
+    1000 +
+    (infectionNotice ? 5500 : 0) +
+    informantReveals.length * 6500 +
+    (engineerDetections.length > 0 ? 2000 : 0)
+  );
+}
+
 /** 처형자가 없으면 미처형 알림만 보여 준다. */
 export function voteResultSceneMs(state: GameState): number {
   const killedId = state.lastVoteResult?.killedId;

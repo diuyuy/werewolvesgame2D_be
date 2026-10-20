@@ -1,4 +1,5 @@
 import type { PhaseDef } from "../../../types/game-engine.js";
+import { nextDayPhase } from "../day/next-announce.js";
 
 /** 독재자 사격 사망 확정 이후의 상태를 기준으로 다음 페이즈를 결정한다. */
 export const nextDictatorResult: PhaseDef["next"] = (state) => {
@@ -21,5 +22,5 @@ export const nextDictatorResult: PhaseDef["next"] = (state) => {
     return "GAME_OVER";
   }
 
-  return "DAY";
+  return nextDayPhase(state);
 };

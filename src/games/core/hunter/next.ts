@@ -1,4 +1,5 @@
 import type { PhaseDef } from "../../../types/game-engine.js";
+import { nextDayPhase } from "../day/next-announce.js";
 import { nextVoteResult } from "../day/next.js";
 import { nextNightResult } from "../night/next.js";
 
@@ -13,7 +14,7 @@ export const nextHunterResult: PhaseDef["next"] = (state, reason) => {
 
   // 독재자 사격으로 사망한 사냥꾼의 사격 이후에는 독재자를 재진입하지 않는다.
   if (next === "DICTATOR" && state.dictator !== null) {
-    return "DAY";
+    return nextDayPhase(state);
   }
 
   return next;

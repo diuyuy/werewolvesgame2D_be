@@ -32,6 +32,7 @@ export type Phase =
   | "HUNTER_RESULT"
   | "DICTATOR"
   | "DICTATOR_RESULT"
+  | "DAY_ANNOUNCE" // 감염·밀고자·엔지니어 공지 연출 (내용 없으면 생략)
   | "DAY" // 토론 + 투표 통합
   | "VOTE_RESULT"
   | "GAME_OVER";
@@ -154,7 +155,7 @@ export type AbilityState =
     }
   | { role: "GRAVEKEEPER" }
   | { role: "AGITATOR" }
-  /** 밤 결과 처리 시 used를 true로 변경. 실제 공개는 DAY 시작 시 수행 */
+  /** 밤 결과 처리 시 used를 true로 변경. 실제 공개는 DAY_ANNOUNCE 시작 시 수행 */
   | { role: "INFORMANT"; used: boolean }
   | { role: "ENGINEER" }
   | { role: "GAMBLER" }
@@ -269,9 +270,9 @@ export interface PendingDayEffects {
   dictatorId: PlayerId | null;
   /** 검은 늑대 감염 성공 시 전체 공지 */
   infectionNotice: boolean;
-  /** DAY 시작 시 공개. 공개 시점·스냅샷 기준은 명세상 [확인 필요] */
+  /** DAY_ANNOUNCE부터 공개. 밤 처리 완료 후 스냅샷 */
   informantReveals: InformantReveal[];
-  /** DAY 시작 시 공개. 같은 대상은 중복 제거 */
+  /** DAY_ANNOUNCE부터 공개. 같은 대상은 중복 제거 */
   engineerDetections: EngineerDetection[];
 }
 
@@ -479,11 +480,11 @@ export interface PublicGameState {
   mayorElectionVotedIds: PlayerId[] | null;
   /** DAY 페이즈 중에만 값 존재 */
   dayVote: PublicDayVote | null;
-  /** 검은 늑대에게 감염된 사용자가 있는지. 있으면 true */
+  /** DAY_ANNOUNCE부터 공개. 검은 늑대 감염 성공 시 true */
   infectionNotice: boolean;
-  /** DAY 시작 전에는 빈 배열. 블라인드 모드에서도 공개 */
+  /** DAY_ANNOUNCE 전에는 빈 배열. 블라인드 모드에서도 공개 */
   informantReveals: InformantReveal[];
-  /** DAY 시작 전에는 빈 배열. 감지 대상과 사용 여부만 공개 */
+  /** DAY_ANNOUNCE 전에는 빈 배열. 감지 대상과 사용 여부만 공개 */
   engineerDetections: EngineerDetection[];
 
   lastNightResult: {
