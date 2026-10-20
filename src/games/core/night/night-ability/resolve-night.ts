@@ -146,6 +146,10 @@ export function resolveNight(state: GameState): void {
     attacks.unshift({ targetId: wolfTargetId, cause: "WOLF_ATTACK" });
   }
 
+  if (!attacks.some((attack) => attack.targetId === protectedId)) {
+    protectedId = null;
+  }
+
   // 중복 피격 시 명세의 공격 순서상 첫 원인을 사망 기록에 남긴다.
   const attackOrder: Partial<Record<DeathCause, number>> = {
     WOLF_ATTACK: 0,
