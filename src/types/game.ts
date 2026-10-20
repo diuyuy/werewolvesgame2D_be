@@ -103,6 +103,8 @@ export interface GameModes {
 export type PhaseDurations = Record<TimedPhase, number>;
 
 export interface GameSettings {
+  /** 방 최대 인원. 방장이 로비에서 바꾼다. */
+  maxPlayers: number;
   teamCounts: TeamCounts;
   roles: RoleSettings;
   modes: GameModes;

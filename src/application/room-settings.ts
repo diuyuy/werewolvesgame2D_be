@@ -6,6 +6,7 @@ const count = z.number().int().nonnegative();
 const duration = z.number();
 export const roomSettingsPayloadSchema = z.strictObject({
 	settings: z.strictObject({
+		maxPlayers: z.number(),
 		teamCounts: z.strictObject({ citizen: count, werewolf: count }),
 		roles: z.strictObject({
 			citizen: z.strictObject({
@@ -44,6 +45,18 @@ export function validateRoomSettings(
 	playerCount: number,
 ): SettingsIssue[] {
 	const issues: SettingsIssue[] = [];
+	if (
+		!Number.isSafeInteger(settings.maxPlayers) ||
+		settings.maxPlayers < 2 ||
+		settings.maxPlayers > 20 ||
+		settings.maxPlayers < playerCount
+	) {
+		issues.push({
+			code: "MAX_PLAYERS_INVALID",
+			message:
+				"Max players must be an integer between 2 and 20 and cannot be less than the current player count",
+		});
+	}
 	const enabled = (roles: Record<string, boolean>) =>
 		Object.values(roles).filter(Boolean).length;
 	const { citizen, werewolf } = settings.teamCounts;

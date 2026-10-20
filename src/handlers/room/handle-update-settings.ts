@@ -44,6 +44,7 @@ export function handleUpdateSettings(
 			return;
 		}
 		room.state.settings = parsed.data.settings;
+		room.maxPlayers = parsed.data.settings.maxPlayers;
 		broadcastRoom(socket, room);
 		ack({ ok: true, data: { issues: [] } });
 	});

@@ -3,6 +3,7 @@ import type { GameSettings, GameState, PlayerState } from "../../types/game.js";
 /** 로비 기본 설정. 시작 전 방장이 실제 입장 인원에 맞춰 진영 인원을 설정한다. */
 export function createDefaultSettings(): GameSettings {
   return {
+    maxPlayers: 10,
     teamCounts: { citizen: 7, werewolf: 3 },
     roles: {
       citizen: {

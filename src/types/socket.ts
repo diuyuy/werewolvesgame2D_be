@@ -145,7 +145,8 @@ export type SettingsIssueCode =
   | "INDEPENDENT_LIMIT" // 독립 진영 인원이 독립 능력 수 초과
   | "ROLE_MAX_EXCEEDED" // 직업별 최대 인원 초과
   | "WEREWOLF_MIN" // 늑대인간 최소 인원 미달
-  | "PHASE_DURATION_INVALID";
+  | "PHASE_DURATION_INVALID"
+  | "MAX_PLAYERS_INVALID";
 
 export interface SettingsIssue {
   code: SettingsIssueCode;

@@ -35,6 +35,8 @@ export class RoomManager extends EventEmitter<RoomManagerEvents> {
       throw new Error(`Room already exists: ${roomId}`);
     }
 
+    state.settings.maxPlayers = metadata.maxPlayers;
+
     const room: Room = {
       ...metadata,
       gameEngine: new GameEngine(state),
