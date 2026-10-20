@@ -13,11 +13,17 @@ export function toPublicDeath(
 	state: GameState,
 	death: DeathRecord,
 ): PublicDeath {
+	const { blind } = state.settings.modes;
+	const { roleAtDeath } = death;
 	return {
 		playerId: death.playerId,
 		cause: death.cause,
-		isHunter: death.roleAtDeath === "HUNTER",
-		team: state.settings.modes.blind ? null : death.teamAtDeath,
+		isHunter: roleAtDeath === "HUNTER",
+		team: blind ? null : death.teamAtDeath,
+		independentRole:
+			!blind && (roleAtDeath === "WHITE_WOLF" || roleAtDeath === "WIZARD")
+				? roleAtDeath
+				: null,
 	};
 }
 
