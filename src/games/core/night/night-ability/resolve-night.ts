@@ -217,7 +217,9 @@ export function resolveNight(state: GameState): void {
       target.role === "GUARD" ||
       target.role === "HUNTER" ||
       target.role === "DICTATOR" ||
-      target.role === "WITCH"
+      target.role === "WITCH" ||
+      target.role === "WIZARD" ||
+      target.role === "WHITE_WOLF"
     ) {
       target.role = null;
       target.ability = null;
