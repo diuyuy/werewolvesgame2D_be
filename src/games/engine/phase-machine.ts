@@ -14,7 +14,6 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
   private readonly phases = new Map<PhaseName, PhaseDef>();
   private timer: SchedulerHandle | null = null;
   private running = false;
-  private completionScheduled = false;
   private generation = 0;
   private entering = false;
 
@@ -47,7 +46,6 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
     const phase = this.getPhase(name);
     this.clearTimer();
     this.running = true;
-    this.completionScheduled = false;
     this.state.phase = name;
     this.state.phaseStartedAt = this.scheduler.now();
     this.state.phaseEndsAt = null;
@@ -83,7 +81,7 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
   }
 
   checkEarlyExit(): void {
-    if (!this.running || this.completionScheduled) return;
+    if (!this.running) return;
 
     const phase = this.currentPhase;
 
@@ -94,13 +92,12 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
 
   /** 기존 마감보다 늦추지 않는다. 반복 명령으로 조기 종료가 연장되지 않는다. */
   scheduleAdvance(delayMs: number): void {
-    if (!this.running || this.completionScheduled) return;
+    if (!this.running) return;
 
     const delay = this.resolveTiming(delayMs);
     const changedAt = this.scheduler.now();
     const deadline = changedAt + delay;
     const previousEndsAt = this.state.phaseEndsAt;
-    this.completionScheduled = true;
 
     if (this.state.phaseEndsAt !== null && deadline >= this.state.phaseEndsAt) {
       return;
@@ -124,7 +121,6 @@ export class PhaseMachine extends EventEmitter<PhaseMachineEvents> {
   stop(): void {
     this.clearTimer();
     this.running = false;
-    this.completionScheduled = false;
     this.state.phaseEndsAt = null;
   }
 

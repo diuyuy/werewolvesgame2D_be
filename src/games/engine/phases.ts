@@ -122,7 +122,12 @@ export const phaseList: PhaseDef[] = [
   {
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1000,
-    completionDelay: 10_000,
+    completionDelay: (state) =>
+      Object.values(state.players)
+        .filter((player) => player.alive)
+        .every((player) => Object.hasOwn(state.dayVote?.votes ?? {}, player.id))
+        ? 0
+        : 10_000,
     onEnter: onEnterDay,
     onExit: onExitDay,
     onDeadlineShortened: onDayDeadlineShortened,
