@@ -17,7 +17,6 @@ const roles: readonly RoleId[] = [
   "AGITATOR",
   "INFORMANT",
   "ENGINEER",
-  "GAMBLER",
   "WHITE_WOLF",
   "WIZARD",
 ];
@@ -32,7 +31,6 @@ export function isNightAction(value: unknown): value is NightAction {
     case "DICTATOR_ACTIVATE":
     case "WITCH_HEAL_POTION":
     case "BLACK_WOLF_INFECT":
-    case "GAMBLER_ROLL":
     case "WIZARD_PROTECT":
       return true;
     case "DOCTOR_HEAL":
@@ -160,8 +158,6 @@ export function getAvailableNightActions(
         type: "ENGINEER_INSTALL",
         targetId: target.id,
       }));
-    case "GAMBLER":
-      return [{ type: "GAMBLER_ROLL" }];
     case "WHITE_WOLF":
       return state.day < 2 ||
         (ability.lastUsedDay !== null && state.day - ability.lastUsedDay < 2)

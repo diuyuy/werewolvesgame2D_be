@@ -20,7 +20,6 @@ export function createDefaultSettings(): GameSettings {
         AGITATOR: false,
         INFORMANT: false,
         ENGINEER: false,
-        GAMBLER: false,
       },
       independent: { WHITE_WOLF: false, WIZARD: false },
     },
@@ -80,7 +79,6 @@ export function createLobbyState(
     pendingNightEffects: null,
     pendingDayEffects: {
       agitationVotes: {},
-      gamblerResults: {},
       dictatorId: null,
       infectionNotice: false,
       informantReveals: [],

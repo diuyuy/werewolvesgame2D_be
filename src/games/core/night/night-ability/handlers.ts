@@ -1,9 +1,7 @@
-import { randomInt } from "node:crypto";
 import type {
 	GameState,
 	NightActionType,
 	RoleId,
-	RouletteResult,
 } from "../../../../types/game.js";
 import type { GameCmd } from "../../../../types/game-engine.js";
 import type {
@@ -29,7 +27,6 @@ const actionRoles: Record<NightActionType, RoleId> = {
 	AGITATOR_AGITATE: "AGITATOR",
 	INFORMANT_REVEAL: "INFORMANT",
 	ENGINEER_INSTALL: "ENGINEER",
-	GAMBLER_ROLL: "GAMBLER",
 	WHITE_WOLF_KILL: "WHITE_WOLF",
 	WIZARD_PROTECT: "WIZARD",
 	WIZARD_GUESS: "WIZARD",
@@ -122,15 +119,6 @@ export function handleNightSubmitAction(
 			...player.investigations,
 			structuredClone(resultData.result),
 		];
-	} else if (action?.type === "GAMBLER_ROLL") {
-		const roll = randomInt(100);
-		const result: RouletteResult =
-			roll < 10 ? 0 : roll < 45 ? 1 : roll < 75 ? 2 : 3;
-		state.pendingDayEffects.gamblerResults = {
-			...state.pendingDayEffects.gamblerResults,
-			[player.id]: result,
-		};
-		resultData = { type: "GAMBLER_RESULT", day: state.day, result };
 	}
 	night.ability.actions = {
 		...night.ability.actions,

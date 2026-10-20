@@ -3,10 +3,7 @@ import type { GameCmd, PhaseDef } from "../../../types/game-engine.js";
 import type { Ack } from "../../../types/socket.js";
 
 export function voteWeight(state: GameState, id: string): number {
-  return (
-    (state.pendingDayEffects.gamblerResults[id] ?? 1) *
-    (state.mayorId === id ? 1.5 : 1)
-  );
+  return state.mayorId === id ? 1.5 : 1;
 }
 
 export function tallyVotes(state: GameState): VoteTally {

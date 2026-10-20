@@ -40,7 +40,6 @@ function createAbility(role: RoleId | null): AbilityState | null {
     case "GRAVEKEEPER":
     case "AGITATOR":
     case "ENGINEER":
-    case "GAMBLER":
     case "WIZARD":
       return { role };
     default: {

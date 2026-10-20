@@ -121,10 +121,9 @@ export function resolveNight(state: GameState): void {
         });
         break;
       }
-      // 조사와 룰렛은 제출 시에만 실행한다.
+      // 조사는 제출 시에만 실행한다.
       case "GUARD_INVESTIGATE":
       case "GRAVEKEEPER_INVESTIGATE":
-      case "GAMBLER_ROLL":
         break;
     }
   }

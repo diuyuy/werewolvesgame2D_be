@@ -218,7 +218,6 @@ export function toPrivatePlayerState(
 			state.phase === "DAY" ? (state.dayVote?.votes[id] ?? null) : null,
 		myMayorVote: state.mayorElection?.votes[id] ?? null,
 		sedated: night?.sedatedIds.includes(id) ?? false,
-		gamblerResult: state.pendingDayEffects.gamblerResults[id] ?? null,
 		voteWeight: voteWeight(state, id),
 		isShooter:
 			(state.phase === "HUNTER" && state.hunter?.shooterId === id) ||

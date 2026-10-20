@@ -55,8 +55,7 @@ export type SharedRole =
   | "GRAVEKEEPER"
   | "AGITATOR"
   | "INFORMANT"
-  | "ENGINEER"
-  | "GAMBLER";
+  | "ENGINEER";
 /**
  * 7.4 독립 진영 고유 능력.
  * 명세상 "직업"은 아니지만, 한 사용자가 하나만 가지므로 같은 슬롯으로 취급한다.
@@ -66,9 +65,6 @@ export type IndependentRole = "WHITE_WOLF" | "WIZARD";
 export type RoleId = CitizenRole | WerewolfRole | SharedRole | IndependentRole;
 
 export type GameMode = "BLIND";
-
-/** 도박사 룰렛 결과. 확률은 서버 내부에서만 관리한다. */
-export type RouletteResult = 0 | 1 | 2 | 3;
 
 /** 낮 투표 선택지: 생존자 또는 건너뛰기 */
 export type VoteChoice = PlayerId | "SKIP";
@@ -160,7 +156,6 @@ export type AbilityState =
   /** 밤 결과 처리 시 used를 true로 변경. 실제 공개는 DAY_ANNOUNCE 시작 시 수행 */
   | { role: "INFORMANT"; used: boolean }
   | { role: "ENGINEER" }
-  | { role: "GAMBLER" }
   | { role: "WHITE_WOLF"; lastUsedDay: number | null }
   | { role: "WIZARD" };
 
@@ -211,7 +206,6 @@ export type NightAction =
   | { type: "AGITATOR_AGITATE"; targetId: PlayerId }
   | { type: "INFORMANT_REVEAL"; targetId: PlayerId }
   | { type: "ENGINEER_INSTALL"; targetId: PlayerId }
-  | { type: "GAMBLER_ROLL" }
   | { type: "WHITE_WOLF_KILL"; targetId: PlayerId }
   | { type: "WIZARD_PROTECT" }
   | { type: "WIZARD_GUESS"; targetId: PlayerId; guess: WizardGuess };
@@ -266,8 +260,6 @@ export interface EngineerDetection {
 export interface PendingDayEffects {
   /** 대상별 선동 표 합계. 밤 사망 대상의 효과는 제거 */
   agitationVotes: Record<PlayerId, number>;
-  /** 도박사별 추첨 결과. 키가 없으면 기본 1표. 본인에게만 공개 */
-  gamblerResults: Record<PlayerId, RouletteResult>;
   /** DICTATOR 페이즈에서 사격할 독재자. 게임당 최대 1명 */
   dictatorId: PlayerId | null;
   /** 검은 늑대 감염 성공 시 전체 공지 */
@@ -290,7 +282,7 @@ export interface DayState {
 }
 
 export interface VoteTally {
-  /** 대상별 득표 합계 (선동 표 + 도박사·시장 가중치 반영) */
+  /** 대상별 득표 합계 (선동 표 + 시장 가중치 반영) */
   byTarget: Record<PlayerId, number>;
   skip: number;
   /** 과반 기준이 된 생존자 수 */
@@ -338,10 +330,10 @@ export type InvestigationResult = {
 };
 
 /** 밤 능력 제출 ack로 반환하는 즉시 결과. 별도 개인 알림 이벤트는 없다. */
-export type NightActionResult =
-  | { type: "INVESTIGATION"; result: InvestigationResult }
-  /** day는 효과가 적용되는 낮. 추첨 직후 ack로 반환 */
-  | { type: "GAMBLER_RESULT"; day: number; result: RouletteResult };
+export type NightActionResult = {
+  type: "INVESTIGATION";
+  result: InvestigationResult;
+};
 
 export type Winner =
   | { team: "CITIZEN" }
@@ -556,9 +548,7 @@ export interface PrivatePlayerState {
   myMayorVote: PlayerId | null;
   /** 이번 밤 마취 상태. 낮 투표·사냥꾼 사격에는 영향 없음 */
   sedated: boolean;
-  /** 해당 낮 도박사 결과. 미사용이면 null (기본 1표) */
-  gamblerResult: RouletteResult | null;
-  /** 이번 낮 내 투표 가중치 ((도박사 결과 또는 기본 1) × 시장 가중치) */
+  /** 이번 낮 내 투표 가중치 (기본 1표, 시장은 1.5표) */
   voteWeight: number;
 
   /** HUNTER/DICTATOR 페이즈에서 내가 사격자인지 */

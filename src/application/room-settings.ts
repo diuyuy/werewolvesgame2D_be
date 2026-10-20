@@ -23,7 +23,6 @@ export const roomSettingsPayloadSchema = z.strictObject({
 				AGITATOR: z.boolean(),
 				INFORMANT: z.boolean(),
 				ENGINEER: z.boolean(),
-				GAMBLER: z.boolean(),
 			}),
 			independent: z.strictObject({
 				WHITE_WOLF: z.boolean(),

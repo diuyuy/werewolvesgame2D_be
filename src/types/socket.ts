@@ -197,7 +197,7 @@ export interface NightSubmitActionPayload {
   action: NightAction | null;
 }
 
-/** 조사·룰렛의 즉시 결과. 다른 능력이나 미사용 선택은 data 없이 성공 응답. */
+/** 조사의 즉시 결과. 다른 능력이나 미사용 선택은 data 없이 성공 응답. */
 export type NightSubmitActionAckData = NightActionResult;
 
 export interface NightWolfVotePayload {

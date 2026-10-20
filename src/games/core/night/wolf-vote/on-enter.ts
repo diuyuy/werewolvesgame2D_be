@@ -31,7 +31,6 @@ export const onEnterWolfVote: NonNullable<PhaseDef["onEnter"]> = (state) => {
 
   state.pendingDayEffects = {
     agitationVotes: {},
-    gamblerResults: {},
     dictatorId: null,
     infectionNotice: false,
     informantReveals: [],
