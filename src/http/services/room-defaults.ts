@@ -80,6 +80,7 @@ export function createLobbyState(
     pendingDayEffects: {
       agitationVotes: {},
       dictatorId: null,
+      wizardShieldNotice: false,
       infectionNotice: false,
       informantReveals: [],
       engineerDetections: [],

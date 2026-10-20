@@ -95,6 +95,8 @@ export function toPublicGameState(state: GameState): PublicGameState {
 						timerShortened: state.dayVote.timerShortened,
 					}
 				: null,
+		wizardShieldNotice:
+			dayVisible && state.pendingDayEffects.wizardShieldNotice,
 		infectionNotice: dayVisible && state.pendingDayEffects.infectionNotice,
 		informantReveals: dayVisible
 			? state.pendingDayEffects.informantReveals

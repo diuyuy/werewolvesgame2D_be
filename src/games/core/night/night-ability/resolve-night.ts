@@ -161,6 +161,8 @@ export function resolveNight(state: GameState): void {
     (a, b) => (attackOrder[a.cause] ?? 4) - (attackOrder[b.cause] ?? 4),
   );
   const deaths = new Map<PlayerId, DeathCause>();
+  const wizardShieldedIds = new Set<PlayerId>();
+  effects.wizardShieldNotice = false;
 
   for (const attack of attacks) {
     if (attack.targetId === protectedId) continue;
@@ -169,11 +171,18 @@ export function resolveNight(state: GameState): void {
       (attack.cause === "WOLF_ATTACK" ||
         attack.cause === "WHITE_WOLF_ATTACK" ||
         attack.cause === "DEATH_POTION")
-    )
+    ) {
+      wizardShieldedIds.add(attack.targetId);
+      // 의사 치료는 위에서 우선 적용한다. 마녀가 치료한 밤도 보호 공지는 숨긴다.
+      if (!healingPotion) effects.wizardShieldNotice = true;
       continue;
+    }
     if (!deaths.has(attack.targetId)) deaths.set(attack.targetId, attack.cause);
   }
-  const healedIds = healingPotion ? [...deaths.keys()] : [];
+  // 물약 사용 시 자기 보호로 막은 실제 피격도 치료 연출에 포함한다.
+  const healedIds = healingPotion
+    ? [...new Set([...deaths.keys(), ...wizardShieldedIds])]
+    : [];
   if (healingPotion) deaths.clear();
 
   const records: DeathRecord[] = [];

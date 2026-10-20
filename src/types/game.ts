@@ -32,7 +32,7 @@ export type Phase =
   | "HUNTER_RESULT"
   | "DICTATOR"
   | "DICTATOR_RESULT"
-  | "DAY_ANNOUNCE" // 감염·밀고자·엔지니어 공지 연출 (내용 없으면 생략)
+  | "DAY_ANNOUNCE" // 마법사 보호·감염·밀고자·엔지니어 공지 연출 (내용 없으면 생략)
   | "DAY" // 토론 + 투표 통합
   | "VOTE_RESULT"
   | "GAME_OVER";
@@ -262,6 +262,8 @@ export interface PendingDayEffects {
   agitationVotes: Record<PlayerId, number>;
   /** DICTATOR 페이즈에서 사격할 독재자. 게임당 최대 1명 */
   dictatorId: PlayerId | null;
+  /** 의사·마녀의 치료 없이 마법사 자기 보호로 공격을 막았으면 전체 공지 */
+  wizardShieldNotice: boolean;
   /** 검은 늑대 감염 성공 시 전체 공지 */
   infectionNotice: boolean;
   /** DAY_ANNOUNCE부터 공개. 밤 처리 완료 후 스냅샷 */
@@ -474,6 +476,11 @@ export interface PublicGameState {
   mayorElectionVotedIds: PlayerId[] | null;
   /** DAY 페이즈 중에만 값 존재 */
   dayVote: PublicDayVote | null;
+  /**
+   * 지난밤 마법사가 자기 보호로 공격을 막아냈으면 true.
+   * 마법사가 누구인지, 어떤 공격이었는지는 공개하지 않는다. DAY_ANNOUNCE 시작 전에는 false.
+   */
+  wizardShieldNotice: boolean;
   /** DAY_ANNOUNCE부터 공개. 검은 늑대 감염 성공 시 true */
   infectionNotice: boolean;
   /** DAY_ANNOUNCE 전에는 빈 배열. 블라인드 모드에서도 공개 */

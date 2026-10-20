@@ -1,8 +1,4 @@
-import type {
-  DeathCause,
-  DeathRecord,
-  GameState,
-} from "../../types/game.js";
+import type { DeathCause, DeathRecord, GameState } from "../../types/game.js";
 
 // 프런트 연출 설정과 동일한 값(ms). 프런트 타이밍 변경 시 함께 갱신한다.
 const DEATH_SCENE = {
@@ -65,7 +61,7 @@ export function nightResultSceneMs(state: GameState): number {
 
   const deathsMs =
     deaths.length === 0
-      ? ANNOUNCEMENT_TOTAL_MS
+      ? 1000
       : deaths.reduce(
           (sum, death) => sum + deathSceneMs(death, state.settings.modes.blind),
           0,
@@ -73,11 +69,16 @@ export function nightResultSceneMs(state: GameState): number {
   return savedCount * HEAL_SCENE_MS + deathsMs;
 }
 
-/** 감염 → 밀고자 순차 공개 → 엔지니어 장비 일괄 연출에 시작·끝 여유를 더한다. */
+/** 마법사 보호 → 감염 → 밀고자 순차 공개 → 엔지니어 장비 일괄 연출에 시작·끝 여유를 더한다. */
 export function dayAnnounceSceneMs(state: GameState): number {
-  const { infectionNotice, informantReveals, engineerDetections } =
-    state.pendingDayEffects;
+  const {
+    wizardShieldNotice,
+    infectionNotice,
+    informantReveals,
+    engineerDetections,
+  } = state.pendingDayEffects;
   if (
+    !wizardShieldNotice &&
     !infectionNotice &&
     informantReveals.length === 0 &&
     engineerDetections.length === 0
@@ -87,6 +88,7 @@ export function dayAnnounceSceneMs(state: GameState): number {
 
   return (
     1000 +
+    (wizardShieldNotice ? 5500 : 0) +
     (infectionNotice ? 5500 : 0) +
     informantReveals.length * 6500 +
     (engineerDetections.length > 0 ? 2000 : 0)
@@ -97,9 +99,11 @@ export function dayAnnounceSceneMs(state: GameState): number {
 export function voteResultSceneMs(state: GameState): number {
   const killedId = state.lastVoteResult?.killedId;
   const death = killedId ? state.players[killedId]?.death : null;
-  return death
-    ? deathSceneMs(death, state.settings.modes.blind)
-    : ANNOUNCEMENT_TOTAL_MS;
+  if (!death) return ANNOUNCEMENT_TOTAL_MS;
+
+  const blind = state.settings.modes.blind;
+  const extraHoldMs = blind ? 2300 : 0;
+  return deathSceneMs(death, blind) + extraHoldMs;
 }
 
 /** 프런트 playShotResult와 동일한 사격 결과 연출 전체 시간(상한). */
@@ -136,6 +140,7 @@ export function shotResultSceneMs(state: GameState): number {
     SHOT_SCENE.holdMs +
     shooterMs +
     SHOT_SCENE.holdMs +
-    announceMs
+    announceMs +
+    (state.settings.modes.blind ? 1000 : 0)
   );
 }
