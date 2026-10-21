@@ -104,6 +104,9 @@ export function resolveNight(state: GameState): void {
         attacks.push({ targetId: action.targetId, cause: "WHITE_WOLF_ATTACK" });
         if (ability?.role === "WHITE_WOLF") ability.lastUsedDay = state.day;
         break;
+      case "ASSASSIN_KILL":
+        attacks.push({ targetId: action.targetId, cause: "ASSASSIN_ATTACK" });
+        break;
       case "WIZARD_PROTECT":
         wizardProtected.add(playerId);
         break;
@@ -154,12 +157,13 @@ export function resolveNight(state: GameState): void {
   const attackOrder: Partial<Record<DeathCause, number>> = {
     WOLF_ATTACK: 0,
     WHITE_WOLF_ATTACK: 1,
-    DEATH_POTION: 2,
-    WIZARD_GUESS: 3,
-    WIZARD_BACKFIRE: 3,
+    ASSASSIN_ATTACK: 2,
+    DEATH_POTION: 3,
+    WIZARD_GUESS: 4,
+    WIZARD_BACKFIRE: 4,
   };
   attacks.sort(
-    (a, b) => (attackOrder[a.cause] ?? 4) - (attackOrder[b.cause] ?? 4),
+    (a, b) => (attackOrder[a.cause] ?? 5) - (attackOrder[b.cause] ?? 5),
   );
   const deaths = new Map<PlayerId, DeathCause>();
   const wizardShieldedIds = new Set<PlayerId>();
@@ -171,6 +175,7 @@ export function resolveNight(state: GameState): void {
       wizardProtected.has(attack.targetId) &&
       (attack.cause === "WOLF_ATTACK" ||
         attack.cause === "WHITE_WOLF_ATTACK" ||
+        attack.cause === "ASSASSIN_ATTACK" ||
         attack.cause === "DEATH_POTION")
     ) {
       wizardShieldedIds.add(attack.targetId);
@@ -215,6 +220,28 @@ export function resolveNight(state: GameState): void {
     }
   }
 
+  // 사망 기록의 대표 원인이 아닌 암살도, 자체적으로 막히지 않았다면 성공이다.
+  // 암살자의 생존 여부와 무관하게 사망 당시 직업을 보관한다.
+  for (const [playerId, action] of actions) {
+    if (
+      action.type !== "ASSASSIN_KILL" ||
+      healingPotion ||
+      action.targetId === protectedId ||
+      wizardProtected.has(action.targetId)
+    )
+      continue;
+
+    const death = records.find((record) => record.playerId === action.targetId);
+    if (death) {
+      state.players[playerId].assassinations.push({
+        day: state.day,
+        targetId: death.playerId,
+        team: death.teamAtDeath,
+        role: death.roleAtDeath,
+      });
+    }
+  }
+
   // 감염은 모든 보호·치료를 무시한다. 다른 원인으로 최종 사망한 경우만 실패한다.
   if (infectionTargetId !== null && state.players[infectionTargetId]?.alive) {
     const target = state.players[infectionTargetId];
@@ -228,7 +255,8 @@ export function resolveNight(state: GameState): void {
       target.role === "DICTATOR" ||
       target.role === "WITCH" ||
       target.role === "WIZARD" ||
-      target.role === "WHITE_WOLF"
+      target.role === "WHITE_WOLF" ||
+      target.role === "ASSASSIN"
     ) {
       target.role = null;
       target.ability = null;

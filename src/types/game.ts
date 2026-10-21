@@ -86,7 +86,7 @@ export type SharedRole =
  * 7.4 독립 진영 고유 능력.
  * 명세상 "직업"은 아니지만, 한 사용자가 하나만 가지므로 같은 슬롯으로 취급한다.
  */
-export type IndependentRole = "WHITE_WOLF" | "WIZARD";
+export type IndependentRole = "WHITE_WOLF" | "WIZARD" | "ASSASSIN";
 
 export type RoleId = CitizenRole | WerewolfRole | SharedRole | IndependentRole;
 
@@ -140,6 +140,7 @@ export interface GameSettings {
 export type DeathCause =
   | "WOLF_ATTACK"
   | "WHITE_WOLF_ATTACK"
+  | "ASSASSIN_ATTACK"
   | "DEATH_POTION"
   | "DAY_VOTE"
   | "HUNTER_SHOT"
@@ -183,7 +184,8 @@ export type AbilityState =
   | { role: "INFORMANT"; used: boolean }
   | { role: "ENGINEER" }
   | { role: "WHITE_WOLF"; lastUsedDay: number | null }
-  | { role: "WIZARD" };
+  | { role: "WIZARD" }
+  | { role: "ASSASSIN" };
 
 export interface PlayerState {
   id: PlayerId;
@@ -209,6 +211,8 @@ export interface PlayerState {
   ability: AbilityState | null;
   /** 본인에게만 공개하는 조사 당시 결과의 누적 스냅샷. */
   investigations: InvestigationResult[];
+  /** 성공한 암살 당시 직업의 누적 스냅샷. 개인 상태에는 DAY 진입 후 제공한다. */
+  assassinations: AssassinationResult[];
 
   alive: boolean;
   death: DeathRecord | null;
@@ -235,6 +239,7 @@ export type NightAction =
   | { type: "INFORMANT_REVEAL"; targetId: PlayerId }
   | { type: "ENGINEER_INSTALL"; targetId: PlayerId }
   | { type: "WHITE_WOLF_KILL"; targetId: PlayerId }
+  | { type: "ASSASSIN_KILL"; targetId: PlayerId }
   | { type: "WIZARD_PROTECT" }
   | { type: "WIZARD_GUESS"; targetId: PlayerId; guess: WizardGuess };
 
@@ -366,6 +371,14 @@ export type InvestigationResult = {
   team: Team;
   role: RoleId | null;
 };
+
+/** 성공한 암살의 사망 당시 진영·직업. */
+export interface AssassinationResult {
+  day: number;
+  targetId: PlayerId;
+  team: Team;
+  role: RoleId | null;
+}
 
 /** 밤 능력 제출 ack로 반환하는 즉시 결과. 별도 개인 알림 이벤트는 없다. */
 export type NightActionResult = {
@@ -563,7 +576,7 @@ export interface PrivateAbilityView {
   remainingUses: number | null;
   /** 마녀 전용 */
   witchPotions?: { heal: boolean; death: boolean };
-  /** 의사·마취사: 연속 대상 제한 등을 반영한 선택 불가 대상 */
+  /** 의사·마취사: 연속 대상 제한 / 암살자: 자기 자신을 선택 불가 대상으로 제공 */
   blockedTargetIds?: PlayerId[];
 }
 
@@ -615,4 +628,6 @@ export interface PrivatePlayerState {
 
   /** 경비병/묘지기 조사 결과 누적 */
   investigations: InvestigationResult[];
+  /** 성공한 암살 결과 누적. DAY 진입부터 공개하며, 바로 게임 종료 시에도 제공한다. */
+  assassinations: AssassinationResult[];
 }

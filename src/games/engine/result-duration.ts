@@ -27,6 +27,7 @@ function deathEffectMs(cause: DeathCause): number {
   switch (cause) {
     case "WOLF_ATTACK":
     case "WHITE_WOLF_ATTACK":
+    case "ASSASSIN_ATTACK":
       // slashMs + staggerMs * (count - 1) + holdMs + fadeMs
       return 110 + 70 * (3 - 1) + 300 + 300;
     case "DEATH_POTION":

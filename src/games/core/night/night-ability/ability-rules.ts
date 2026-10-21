@@ -19,6 +19,7 @@ const roles: readonly RoleId[] = [
   "ENGINEER",
   "WHITE_WOLF",
   "WIZARD",
+  "ASSASSIN",
 ];
 
 /** 소켓 입력은 타입 선언과 별개로 런타임에도 검증한다. */
@@ -42,6 +43,7 @@ export function isNightAction(value: unknown): value is NightAction {
     case "INFORMANT_REVEAL":
     case "ENGINEER_INSTALL":
     case "WHITE_WOLF_KILL":
+    case "ASSASSIN_KILL":
       return typeof action.targetId === "string";
     case "WIZARD_GUESS": {
       if (
@@ -166,6 +168,11 @@ export function getAvailableNightActions(
             type: "WHITE_WOLF_KILL",
             targetId: target.id,
           }));
+    case "ASSASSIN":
+      return others.map((target) => ({
+        type: "ASSASSIN_KILL",
+        targetId: target.id,
+      }));
     case "WIZARD":
       return [
         { type: "WIZARD_PROTECT" },

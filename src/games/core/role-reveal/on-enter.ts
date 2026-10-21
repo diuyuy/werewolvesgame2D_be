@@ -41,6 +41,7 @@ function createAbility(role: RoleId | null): AbilityState | null {
     case "AGITATOR":
     case "ENGINEER":
     case "WIZARD":
+    case "ASSASSIN":
       return { role };
     default: {
       const exhaustive: never = role;
@@ -112,5 +113,6 @@ export const onEnterRoleReveal: NonNullable<PhaseDef["onEnter"]> = (state) => {
     player.ability = createAbility(role);
     player.lastNightInfected = false;
     player.investigations = [];
+    player.assassinations = [];
   }
 };

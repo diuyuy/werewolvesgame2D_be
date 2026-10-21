@@ -21,7 +21,7 @@ export function createDefaultSettings(): GameSettings {
         INFORMANT: false,
         ENGINEER: false,
       },
-      independent: { WHITE_WOLF: false, WIZARD: false },
+      independent: { WHITE_WOLF: false, WIZARD: false, ASSASSIN: false },
     },
     modes: { blind: false },
     phaseDurations: {
@@ -49,6 +49,7 @@ export function createLobbyPlayer(id: string, nickname: string): PlayerState {
     lastNightInfected: false,
     ability: null,
     investigations: [],
+    assassinations: [],
     alive: true,
     death: null,
   };

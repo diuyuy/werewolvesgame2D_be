@@ -21,7 +21,10 @@ export function toPublicDeath(
 		isHunter: roleAtDeath === "HUNTER",
 		team: blind ? null : death.teamAtDeath,
 		independentRole:
-			!blind && (roleAtDeath === "WHITE_WOLF" || roleAtDeath === "WIZARD")
+			!blind &&
+			(roleAtDeath === "WHITE_WOLF" ||
+				roleAtDeath === "WIZARD" ||
+				roleAtDeath === "ASSASSIN")
 				? roleAtDeath
 				: null,
 	};
@@ -188,7 +191,9 @@ export function toPrivatePlayerState(
 					a.lastSedateDay === state.day - 1 &&
 					a.lastSedateTargetId
 				? [a.lastSedateTargetId]
-				: [];
+				: a?.role === "ASSASSIN"
+					? [p.id]
+					: [];
 	return structuredClone({
 		playerId: id,
 		team: p.team,
@@ -246,5 +251,12 @@ export function toPrivatePlayerState(
 			(state.phase === "HUNTER" && state.hunter?.shooterId === id) ||
 			(state.phase === "DICTATOR" && state.dictator?.shooterId === id),
 		investigations: p.investigations,
+		// 밤 결과·사냥꾼·독재자·시장 승계 중에는 당일 암살 결과를 숨긴다.
+		// DAY에 진입한 결과는 이후 밤과 재접속 시에도 계속 제공한다.
+		assassinations: p.assassinations.filter(
+			(result) =>
+				state.phase === "GAME_OVER" ||
+				result.day <= (state.dayVote?.day ?? 0),
+		),
 	});
 }

@@ -27,6 +27,7 @@ export const roomSettingsPayloadSchema = z.strictObject({
 			independent: z.strictObject({
 				WHITE_WOLF: z.boolean(),
 				WIZARD: z.boolean(),
+				ASSASSIN: z.boolean(),
 			}),
 		}),
 		modes: z.strictObject({ blind: z.boolean() }),
@@ -96,6 +97,6 @@ export function validateRoomSettings(
 		});
 	}
 	// Strict boolean role maps enforce team constraints and at most one of each role.
-	// Independent population is derived from the two enabled independent roles.
+	// Independent population is derived from enabled independent roles.
 	return issues;
 }

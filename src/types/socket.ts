@@ -215,7 +215,9 @@ export interface NightSubmitActionPayload {
   action: NightAction | null;
 }
 
-/** 조사의 즉시 결과. 다른 능력이나 미사용 선택은 data 없이 성공 응답. */
+/** 조사의 즉시 결과. 암살 등 다른 능력이나 미사용 선택은 data 없이 성공 응답.
+ * 암살 성공 결과는 DAY 진입 후 game:private의 assassinations로 제공한다.
+ */
 export type NightSubmitActionAckData = NightActionResult;
 
 export interface NightWolfVotePayload {
