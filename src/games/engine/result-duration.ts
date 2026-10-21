@@ -15,6 +15,8 @@ const SHOT_SCENE = {
   weaponFadeMs: 200,
   holdMs: 400,
 };
+// delayMs + durationMs + max(lifespan.max, glowOutMs) + SHOT_SCENE.holdMs
+const MAYOR_INAUGURATION_SCENE_MS = 500 + 1500 + 1100 + SHOT_SCENE.holdMs;
 const ANNOUNCEMENT_TOTAL_MS = 3000 + 500;
 const FOCUS_FRAME_MS =
   DEATH_SCENE.focusMs + DEATH_SCENE.holdMs + DEATH_SCENE.returnMs;
@@ -135,6 +137,9 @@ export function shotResultSceneMs(state: GameState): number {
   const shooterMs = backfire
     ? deathEffectMs(backfire.cause) + collapseMs
     : SHOT_SCENE.weaponFadeMs + (isHunter ? collapseMs : 0);
+  // 독재자가 시민이 아닌 대상을 쏘면(역효과 없음) 시장 취임 연출이 이어진다.
+  const inaugurationMs =
+    !isHunter && shot.targetId && !backfire ? MAYOR_INAUGURATION_SCENE_MS : 0;
   const announceMs = state.settings.modes.blind
     ? 0
     : hits.length * ANNOUNCEMENT_TOTAL_MS;
@@ -145,6 +150,7 @@ export function shotResultSceneMs(state: GameState): number {
     SHOT_SCENE.holdMs +
     shooterMs +
     SHOT_SCENE.holdMs +
+    inaugurationMs +
     announceMs +
     (state.settings.modes.blind ? 2000 : 0)
   );
