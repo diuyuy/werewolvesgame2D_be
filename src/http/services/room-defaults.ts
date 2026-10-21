@@ -26,6 +26,7 @@ export function createDefaultSettings(): GameSettings {
     modes: { blind: false },
     phaseDurations: {
       MAYOR_ELECTION: 120,
+      MAYOR_SUCCESSION: 15,
       WOLF_VOTE: 30,
       NIGHT_ABILITY: 30,
       DAY: 180,
@@ -70,6 +71,8 @@ export function createLobbyState(
     players: { [host.id]: host },
     seatOrder: [host.id],
     mayorId: null,
+    pendingMayorId: null,
+    mayorSuccession: null,
     mayorElection: null,
     night: null,
     dayVote: null,

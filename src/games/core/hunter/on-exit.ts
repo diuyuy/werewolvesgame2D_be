@@ -1,5 +1,6 @@
 import type { DeathRecord } from "../../../types/game.js";
 import type { PhaseDef } from "../../../types/game-engine.js";
+import { vacateMayor } from "../mayor/office.js";
 
 /** 사격 사망을 확정한다. 제한 시간 내 미제출은 사격 포기로 처리한다. */
 export const onExitHunter: NonNullable<PhaseDef["onExit"]> = (state) => {
@@ -31,5 +32,5 @@ export const onExitHunter: NonNullable<PhaseDef["onExit"]> = (state) => {
   target.death = record;
   state.deaths.push(record);
 
-  if (state.mayorId === target.id) state.mayorId = null;
+  vacateMayor(state, target.id);
 };

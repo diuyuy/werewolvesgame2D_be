@@ -32,6 +32,7 @@ export const roomSettingsPayloadSchema = z.strictObject({
 		modes: z.strictObject({ blind: z.boolean() }),
 		phaseDurations: z.strictObject({
 			MAYOR_ELECTION: duration,
+			MAYOR_SUCCESSION: duration,
 			WOLF_VOTE: duration,
 			NIGHT_ABILITY: duration,
 			DAY: duration,

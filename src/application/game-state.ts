@@ -44,7 +44,11 @@ export function toGameOver(state: GameState): PublicGameOver | null {
 
 export function toPublicGameState(state: GameState): PublicGameState {
 	const night = state.phase === "WOLF_VOTE" || state.phase === "NIGHT_ABILITY";
+	const successionVisible =
+		state.phase === "MAYOR_SUCCESSION" ||
+		state.phase === "MAYOR_SUCCESSION_RESULT";
 	const dayVisible =
+		(successionVisible && state.mayorSuccession?.nextPhase === "DAY") ||
 		state.phase === "DAY_ANNOUNCE" ||
 		state.phase === "DAY" ||
 		state.phase === "VOTE_RESULT" ||
@@ -83,6 +87,14 @@ export function toPublicGameState(state: GameState): PublicGameState {
 			};
 		}),
 		mayorId: state.mayorId,
+		mayorSuccession: successionVisible && state.mayorSuccession
+			? {
+				previousMayorId: state.mayorSuccession.previousMayorId,
+				successorId: state.phase === "MAYOR_SUCCESSION_RESULT"
+					? state.mayorId
+					: null,
+			}
+			: null,
 		sedatedIds: night ? (state.night?.sedatedIds ?? []) : [],
 		mayorElectionVotedIds:
 			state.phase === "MAYOR_ELECTION"
@@ -220,6 +232,14 @@ export function toPrivatePlayerState(
 		myDayVote:
 			state.phase === "DAY" ? (state.dayVote?.votes[id] ?? null) : null,
 		myMayorVote: state.mayorElection?.votes[id] ?? null,
+		mayorNomination:
+			state.phase === "MAYOR_SUCCESSION" &&
+			state.mayorSuccession?.previousMayorId === id
+				? {
+					submitted: state.mayorSuccession.submitted,
+					targetId: state.mayorSuccession.targetId,
+				}
+				: null,
 		sedated: night?.sedatedIds.includes(id) ?? false,
 		voteWeight: voteWeight(state, id),
 		isShooter:

@@ -1,6 +1,7 @@
 import type { GameState, VoteTally } from "../../../types/game.js";
 import type { GameCmd, PhaseDef } from "../../../types/game-engine.js";
 import type { Ack } from "../../../types/socket.js";
+import { vacateMayor } from "../mayor/office.js";
 
 export function voteWeight(state: GameState, id: string): number {
   return state.mayorId === id ? 1.5 : 1;
@@ -117,7 +118,7 @@ export const onExitDay: NonNullable<PhaseDef["onExit"]> = (state) => {
     player.death = death;
     state.deaths.push(death);
 
-    if (state.mayorId === killedId) state.mayorId = null;
+    vacateMayor(state, killedId);
     if (player.role === "HUNTER") state.pendingHunterIds.push(killedId);
   }
 };

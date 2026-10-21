@@ -1,5 +1,6 @@
 import type { DeathRecord } from "../../../types/game.js";
 import type { PhaseDef } from "../../../types/game-engine.js";
+import { appointMayor, vacateMayor } from "../mayor/office.js";
 
 /** 사격 사망과 시장 교체를 확정한다. 시간 초과 미제출은 독재자 본인이 사망한다. */
 export const onExitDictator: NonNullable<PhaseDef["onExit"]> = (state) => {
@@ -50,7 +51,7 @@ export const onExitDictator: NonNullable<PhaseDef["onExit"]> = (state) => {
     player.death = record;
     state.deaths.push(record);
 
-    if (state.mayorId === player.id) state.mayorId = null;
+    vacateMayor(state, player.id);
     if (
       player.role === "HUNTER" &&
       !state.pendingHunterIds.includes(player.id)
@@ -59,5 +60,5 @@ export const onExitDictator: NonNullable<PhaseDef["onExit"]> = (state) => {
     }
   }
 
-  if (becomesMayor) state.mayorId = shooter.id;
+  if (becomesMayor) appointMayor(state, shooter.id);
 };

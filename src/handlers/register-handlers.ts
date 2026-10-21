@@ -6,6 +6,7 @@ import {
   handleDictatorShoot,
   handleHunterShoot,
 } from "./games/handle-shoot.js";
+import { handleMayorNominate } from "./games/handle-mayor-succession.js";
 import { handleStart } from "./games/handle-start.js";
 import { handleSubmitAction } from "./games/handle-submit-action.js";
 import { handleSync } from "./games/handle-sync.js";
@@ -34,6 +35,9 @@ export async function registerHandlers(
   socket.on("game:sync", (ack) => handleSync(socket, ack));
   socket.on("mayor:vote", (payload, ack) =>
     handleMayorVote(socket, payload, ack),
+  );
+  socket.on("mayor:nominate", (payload, ack) =>
+    handleMayorNominate(socket, payload, ack),
   );
   socket.on("night:wolfVote", (payload, ack) =>
     handleWolfVote(socket, payload, ack),

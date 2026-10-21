@@ -49,6 +49,8 @@ export type Phase =
   | "ROLE_REVEAL"
   | "MAYOR_ELECTION"
   | "MAYOR_RESULT"
+  | "MAYOR_SUCCESSION"
+  | "MAYOR_SUCCESSION_RESULT"
   | "WOLF_VOTE"
   | "NIGHT_ABILITY"
   | "NIGHT_RESULT"
@@ -64,7 +66,7 @@ export type Phase =
 /** 타이머가 있는 페이즈 (방장이 시간 설정 가능) */
 export type TimedPhase = Extract<
   Phase,
-  "MAYOR_ELECTION" | "WOLF_VOTE" | "NIGHT_ABILITY" | "DAY"
+  "MAYOR_ELECTION" | "MAYOR_SUCCESSION" | "WOLF_VOTE" | "NIGHT_ABILITY" | "DAY"
 >;
 
 export type Team = "CITIZEN" | "WEREWOLF" | "INDEPENDENT";
@@ -302,6 +304,14 @@ export interface MayorElectionState {
   votes: Record<PlayerId, PlayerId>;
 }
 
+export interface MayorSuccessionState {
+  previousMayorId: PlayerId;
+  /** 비공개. 첫 유효 제출로 확정하며, 미제출 시 종료 시점에 랜덤 선택한다. */
+  targetId: PlayerId | null;
+  submitted: boolean;
+  nextPhase: "DAY" | "WOLF_VOTE";
+}
+
 export interface DayState {
   day: number;
   votes: Record<PlayerId, VoteChoice>;
@@ -395,8 +405,11 @@ export interface GameState {
   /** 좌석 순서 */
   seatOrder: PlayerId[];
 
-  /** 사망 시 null. 자동 승계·재선거 없음. 독재자 사격 성공 시 교체 */
+  /** 사망 시 공석. 승계 또는 독재자 사격 성공 시 교체한다. */
   mayorId: PlayerId | null;
+  /** 승계를 기다리는 사망한 이전 시장. 독재자 취임 시 취소한다. */
+  pendingMayorId: PlayerId | null;
+  mayorSuccession: MayorSuccessionState | null;
 
   mayorElection: MayorElectionState | null;
   night: NightState | null;
@@ -500,6 +513,12 @@ export interface PublicGameState {
   /** WOLF_VOTE / NIGHT_ABILITY 중 이번 밤 마취된 사용자. 그 외에는 빈 배열 */
   sedatedIds: PlayerId[];
 
+  /** 승계 진행·결과 페이즈에서만 공개. 제출 대상은 결과에서만 공개한다. */
+  mayorSuccession: {
+    previousMayorId: PlayerId;
+    successorId: PlayerId | null;
+  } | null;
+
   /** MAYOR_ELECTION 중 투표 완료자 */
   mayorElectionVotedIds: PlayerId[] | null;
   /** DAY 페이즈 중에만 값 존재 */
@@ -581,6 +600,11 @@ export interface PrivatePlayerState {
   /** 현재 낮 투표에서의 내 상태 */
   myDayVote: VoteChoice | null;
   myMayorVote: PlayerId | null;
+  /** MAYOR_SUCCESSION 중 지명 권한자에게만 제공한다. */
+  mayorNomination: {
+    submitted: boolean;
+    targetId: PlayerId | null;
+  } | null;
   /** 이번 밤 마취 상태. 낮 투표·사냥꾼 사격에는 영향 없음 */
   sedated: boolean;
   /** 이번 낮 내 투표 가중치 (기본 1표, 시장은 1.5표) */

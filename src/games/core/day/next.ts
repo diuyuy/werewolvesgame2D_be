@@ -1,4 +1,5 @@
 import type { PhaseDef } from "../../../types/game-engine.js";
+import { nextWithMayorSuccession } from "../mayor/succession.js";
 
 /** 낮 투표 사망 확정 이후의 상태를 기준으로 다음 페이즈를 결정한다. */
 export const nextVoteResult: PhaseDef["next"] = (state) => {
@@ -21,5 +22,5 @@ export const nextVoteResult: PhaseDef["next"] = (state) => {
     return "GAME_OVER";
   }
 
-  return "WOLF_VOTE";
+  return nextWithMayorSuccession(state, "WOLF_VOTE");
 };

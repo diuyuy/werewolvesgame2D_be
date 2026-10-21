@@ -5,6 +5,7 @@ import type {
   NightAction,
   PlayerId,
 } from "../../../../types/game.js";
+import { vacateMayor } from "../../mayor/office.js";
 import { canSubmitNightAction, isNightAction } from "./ability-rules.js";
 
 /** 입력은 동시에 발동한다. 사망·감염으로 다른 플레이어의 입력이 취소되지 않는다. */
@@ -205,7 +206,7 @@ export function resolveNight(state: GameState): void {
 
     state.deaths.push(record);
 
-    if (state.mayorId === playerId) state.mayorId = null;
+    vacateMayor(state, playerId);
     if (
       player.role === "HUNTER" &&
       !state.pendingHunterIds.includes(playerId)

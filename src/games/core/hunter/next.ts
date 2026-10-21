@@ -1,6 +1,6 @@
 import type { PhaseDef } from "../../../types/game-engine.js";
-import { nextDayPhase } from "../day/next-announce.js";
 import { nextVoteResult } from "../day/next.js";
+import { nextDayPhase } from "../day/next-announce.js";
 import { nextNightResult } from "../night/next.js";
 
 /** 사냥꾼 사격 결과 확정 후, 사격이 시작된 밤/낮의 진행을 이어간다. */

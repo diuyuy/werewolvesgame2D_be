@@ -22,6 +22,13 @@ import { checkMayorElectionComplete } from "../core/mayor/check-complete.js";
 import { handleMayorVote } from "../core/mayor/handlers.js";
 import { onEnterMayorElection } from "../core/mayor/on-enter.js";
 import { onExitMayorElection } from "../core/mayor/on-exit.js";
+import {
+  checkMayorSuccessionComplete,
+  handleMayorNominate,
+  nextMayorSuccessionResult,
+  nextWithMayorSuccession,
+  onExitMayorSuccession,
+} from "../core/mayor/succession.js";
 import { nextNightResult } from "../core/night/next.js";
 import { checkNightAbilityComplete } from "../core/night/night-ability/check-complete.js";
 import { handleNightSubmitAction } from "../core/night/night-ability/handlers.js";
@@ -123,7 +130,21 @@ export const phaseList: PhaseDef[] = [
   {
     name: "DAY_ANNOUNCE",
     duration: dayAnnounceSceneMs,
-    next: () => "DAY",
+    next: (state) => nextWithMayorSuccession(state, "DAY"),
+  },
+  {
+    name: "MAYOR_SUCCESSION",
+    duration: (state) => state.settings.phaseDurations.MAYOR_SUCCESSION * 1000,
+    completionDelay: 3000,
+    onExit: onExitMayorSuccession,
+    handlers: { "mayor:nominate": handleMayorNominate },
+    checkComplete: checkMayorSuccessionComplete,
+    next: () => "MAYOR_SUCCESSION_RESULT",
+  },
+  {
+    name: "MAYOR_SUCCESSION_RESULT",
+    duration: 3500,
+    next: nextMayorSuccessionResult,
   },
   {
     name: "DAY",
