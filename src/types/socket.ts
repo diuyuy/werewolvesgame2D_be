@@ -219,7 +219,7 @@ export interface AimPayload {
 }
 
 export interface ShootPayload {
-  /** 사냥꾼·독재자 모두 null 제출 불가. 시간 초과 미제출은 사격 없이 종료. 독재자는 자기 사격 불가. */
+  /** 사냥꾼·독재자 모두 null 제출 불가. 시간 초과 미제출 시 사냥꾼은 사격 포기, 독재자는 본인 사망. 독재자는 자기 사격 불가. */
   targetId: PlayerId | null;
 }
 

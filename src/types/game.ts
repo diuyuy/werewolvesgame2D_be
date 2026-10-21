@@ -118,7 +118,7 @@ export type DeathCause =
   | "DAY_VOTE"
   | "HUNTER_SHOT"
   | "DICTATOR_SHOT"
-  | "DICTATOR_BACKFIRE" // 독재자가 시민을 쏴서 본인도 사망
+  | "DICTATOR_BACKFIRE" // 독재자가 시민을 쏘거나 시간 내 미사격하여 본인 사망
   | "WIZARD_GUESS"
   | "WIZARD_BACKFIRE"; // 마법사 추측 실패
 
@@ -319,7 +319,7 @@ export interface HunterPhaseState extends ShooterPhaseState {
 }
 
 export interface DictatorPhaseState extends ShooterPhaseState {
-  /** 첫 유효 사격 제출 여부. 자기 사격·null 제출은 불가하며, 시간 초과 미제출은 사격 없이 종료. */
+  /** 첫 유효 사격 제출 여부. 자기 사격·null 제출은 불가하며, 시간 초과 미제출은 독재자 본인 사망. */
   submitted: boolean;
 }
 
