@@ -15,7 +15,7 @@ const SHOT_SCENE = {
   weaponFadeMs: 200,
   holdMs: 400,
 };
-const ANNOUNCEMENT_TOTAL_MS = 3000 + 200;
+const ANNOUNCEMENT_TOTAL_MS = 3000 + 500;
 const FOCUS_FRAME_MS =
   DEATH_SCENE.focusMs + DEATH_SCENE.holdMs + DEATH_SCENE.returnMs;
 const HEAL_SCENE_MS = FOCUS_FRAME_MS + 1400 + 1100;
@@ -66,7 +66,11 @@ export function nightResultSceneMs(state: GameState): number {
           (sum, death) => sum + deathSceneMs(death, state.settings.modes.blind),
           0,
         );
-  return savedCount * HEAL_SCENE_MS + deathsMs;
+  return (
+    savedCount * HEAL_SCENE_MS +
+    deathsMs +
+    (state.settings.modes.blind ? 500 : 0)
+  );
 }
 
 /** 마법사 보호 → 감염 → 밀고자 순차 공개 → 엔지니어 장비 일괄 연출에 시작·끝 여유를 더한다. */
@@ -91,7 +95,8 @@ export function dayAnnounceSceneMs(state: GameState): number {
     (wizardShieldNotice ? 5500 : 0) +
     (infectionNotice ? 5500 : 0) +
     informantReveals.length * 6500 +
-    (engineerDetections.length > 0 ? 2000 : 0)
+    (engineerDetections.length > 0 ? 2000 : 0) +
+    (state.settings.modes.blind ? 1000 : 0)
   );
 }
 
@@ -99,10 +104,10 @@ export function dayAnnounceSceneMs(state: GameState): number {
 export function voteResultSceneMs(state: GameState): number {
   const killedId = state.lastVoteResult?.killedId;
   const death = killedId ? state.players[killedId]?.death : null;
-  if (!death) return ANNOUNCEMENT_TOTAL_MS;
-
   const blind = state.settings.modes.blind;
-  const extraHoldMs = blind ? 2300 : 0;
+  if (!death) return ANNOUNCEMENT_TOTAL_MS + (blind ? 1000 : 0);
+
+  const extraHoldMs = blind ? 3300 : 0;
   return deathSceneMs(death, blind) + extraHoldMs;
 }
 
@@ -141,6 +146,6 @@ export function shotResultSceneMs(state: GameState): number {
     shooterMs +
     SHOT_SCENE.holdMs +
     announceMs +
-    (state.settings.modes.blind ? 1000 : 0)
+    (state.settings.modes.blind ? 2000 : 0)
   );
 }
