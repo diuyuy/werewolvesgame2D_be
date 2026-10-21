@@ -16,6 +16,30 @@
  * ========================================================================= */
 
 export type PlayerId = string;
+/** 플레이어가 로비에서 고르는 망토 색. 방 안에서 중복 불가. */
+export type PlayerColor =
+  | "red"
+  | "blue"
+  | "green"
+  | "yellow"
+  | "purple"
+  | "orange"
+  | "pink"
+  | "sky"
+  | "teal"
+  | "lime"
+  | "brown"
+  | "gray"
+  | "black"
+  | "white";
+/** 기본 색상 배정 및 색 선택 UI에 사용하는 순서. */
+export const PLAYER_COLORS = [
+  "red", "blue", "green", "yellow", "purple", "orange", "pink",
+  "sky", "teal", "lime", "brown", "gray", "black", "white",
+] as const satisfies readonly PlayerColor[];
+
+export const MAX_ROOM_PLAYERS = PLAYER_COLORS.length;
+
 export type RoomId = string;
 /** epoch milliseconds */
 export type Timestamp = number;
@@ -162,7 +186,9 @@ export type AbilityState =
 export interface PlayerState {
   id: PlayerId;
   nickname: string;
-  /** MVP에서는 자동 준비. 준비 상태 변경 기능은 MVP2에서 구현한다. */
+  /** 로비에서 선택한 색상. 게임 중에도 유지한다. */
+  color: PlayerColor;
+  /** 방장의 준비 상태는 게임 시작 조건에서 무시한다. */
   ready: boolean;
   connected: boolean;
   seatIndex: number;
@@ -398,6 +424,8 @@ export interface GameState {
 export interface PublicPlayer {
   id: PlayerId;
   nickname: string;
+  /** 로비에서 고른 색. 게임 중에는 바뀌지 않는다. */
+  color: PlayerColor;
   seatIndex: number;
   connected: boolean;
   alive: boolean;

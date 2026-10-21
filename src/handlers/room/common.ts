@@ -7,6 +7,9 @@ import type { AckCallback, TypedServerSocket } from "../../types/socket.js";
 export function runRoomHandler<T>(
   socket: TypedServerSocket,
   event:
+    | "room:setReady"
+    | "room:setNickname"
+    | "room:setColor"
     | "room:leave"
     | "room:close"
     | "room:kick"

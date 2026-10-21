@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { GameSettings } from "../types/game.js";
+import { MAX_ROOM_PLAYERS, type GameSettings } from "../types/game.js";
 import type { SettingsIssue } from "../types/socket.js";
 
 const count = z.number().int().nonnegative();
@@ -47,13 +47,13 @@ export function validateRoomSettings(
 	if (
 		!Number.isSafeInteger(settings.maxPlayers) ||
 		settings.maxPlayers < 2 ||
-		settings.maxPlayers > 20 ||
+		settings.maxPlayers > MAX_ROOM_PLAYERS ||
 		settings.maxPlayers < playerCount
 	) {
 		issues.push({
 			code: "MAX_PLAYERS_INVALID",
 			message:
-				"Max players must be an integer between 2 and 20 and cannot be less than the current player count",
+				"Max players must be an integer between 2 and 14 and cannot be less than the current player count",
 		});
 	}
 	const enabled = (roles: Record<string, boolean>) =>

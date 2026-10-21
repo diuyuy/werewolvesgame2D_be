@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { GameEngine } from "../games/engine/game-engine.js";
-import type { GameState, PlayerState, RoomId } from "../types/game.js";
+import { MAX_ROOM_PLAYERS, PLAYER_COLORS, type GameState, type PlayerState, type RoomId } from "../types/game.js";
 import { ApplicationError } from "./application-error.js";
 
 export interface RoomMetadata {
@@ -35,6 +35,9 @@ export class RoomManager extends EventEmitter<RoomManagerEvents> {
       throw new Error(`Room already exists: ${roomId}`);
     }
 
+    if (!Number.isSafeInteger(metadata.maxPlayers) || metadata.maxPlayers < 2 || metadata.maxPlayers > MAX_ROOM_PLAYERS) {
+      throw new ApplicationError("SETTINGS_INVALID", "Max players must be between 2 and 14");
+    }
     state.settings.maxPlayers = metadata.maxPlayers;
 
     const room: Room = {
@@ -88,6 +91,10 @@ export class RoomManager extends EventEmitter<RoomManagerEvents> {
       throw new ApplicationError("ROOM_FULL", "Room is full");
     }
 
+    const usedColors = new Set(Object.values(room.players).map((member) => member.color));
+    const color = PLAYER_COLORS.find((candidate) => !usedColors.has(candidate));
+    if (!color) throw new ApplicationError("ROOM_FULL", "No player colors available");
+    player.color = color;
     player.seatIndex = room.state.seatOrder.length;
     room.players[player.id] = player;
     room.state.seatOrder.push(player.id);

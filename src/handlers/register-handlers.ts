@@ -17,6 +17,7 @@ import {
 import { handleClose } from "./room/handle-close.js";
 import { handleKick } from "./room/handle-kick.js";
 import { handleLeave } from "./room/handle-leave.js";
+import { handleSetColor, handleSetNickname, handleSetReady } from "./room/handle-player-settings.js";
 import { handleReturnToLobby } from "./room/handle-return-to-lobby.js";
 import { handleUpdateSettings } from "./room/handle-update-settings.js";
 
@@ -54,6 +55,9 @@ export async function registerHandlers(
     handleDictatorShoot(socket, payload, ack),
   );
 
+  socket.on("room:setReady", (payload, ack) => handleSetReady(socket, payload, ack));
+  socket.on("room:setNickname", (payload, ack) => handleSetNickname(socket, payload, ack));
+  socket.on("room:setColor", (payload, ack) => handleSetColor(socket, payload, ack));
   socket.on("room:leave", (ack) => handleLeave(socket, ack));
   socket.on("room:close", (ack) => handleClose(socket, ack));
   socket.on("room:kick", (payload, ack) => handleKick(socket, payload, ack));

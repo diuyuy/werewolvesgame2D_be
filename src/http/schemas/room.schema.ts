@@ -1,17 +1,12 @@
 import { z } from "zod";
 
-// 닉네임은 한글·영문·숫자·밑줄, 1~20자.
-const nicknameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(20)
-  .regex(/^[\p{L}\p{N}_]+$/u);
+import { nicknameSchema } from "../../application/player-profile.js";
+import { MAX_ROOM_PLAYERS } from "../../types/game.js";
 
 export const createRoomSchema = z.object({
   nickname: nicknameSchema,
   title: z.string().trim().min(1).max(100),
-  maxPlayers: z.number().int().min(2).max(20),
+  maxPlayers: z.number().int().min(2).max(MAX_ROOM_PLAYERS),
   isPrivate: z.boolean(),
 });
 

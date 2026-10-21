@@ -23,7 +23,7 @@ export function handleStart(socket: TypedServerSocket, ack: AckCallback): void {
       return;
     }
 
-    if (Object.values(room.players).some((p) => !p.ready || !p.connected)) {
+    if (Object.values(room.players).some((p) => !p.connected || (p.id !== room.state.hostId && !p.ready))) {
       ack({
         ok: false,
         error: {

@@ -14,6 +14,7 @@ export function toRoomState(room: Room): RoomState {
       return {
         id: member.id,
         nickname: member.nickname,
+        color: member.color,
         isHost: id === room.state.hostId,
         ready: member.ready,
         connected: member.connected,

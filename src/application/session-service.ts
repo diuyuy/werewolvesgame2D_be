@@ -65,6 +65,14 @@ export class SessionService {
     return true;
   }
 
+  setNickname(playerId: PlayerId, nickname: string): Session | undefined {
+    const session = this.getSessionByPlayerId(playerId);
+    if (!session) return undefined;
+    session.nickname = nickname;
+    session.lastSeenAt = Date.now();
+    return session;
+  }
+
   setRoom(playerId: PlayerId, roomId: RoomId | null): Session | undefined {
     const session = this.getSessionByPlayerId(playerId);
     if (!session) return undefined;

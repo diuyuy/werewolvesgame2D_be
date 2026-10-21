@@ -1,4 +1,4 @@
-import type { GameSettings, GameState, PlayerState } from "../../types/game.js";
+import { PLAYER_COLORS, type GameSettings, type GameState, type PlayerState } from "../../types/game.js";
 
 /** 로비 기본 설정. 시작 전 방장이 실제 입장 인원에 맞춰 진영 인원을 설정한다. */
 export function createDefaultSettings(): GameSettings {
@@ -37,8 +37,8 @@ export function createLobbyPlayer(id: string, nickname: string): PlayerState {
   return {
     id,
     nickname,
-    // MVP에서는 방 생성자와 입장자 모두 자동으로 준비한다.
-    ready: true,
+    color: PLAYER_COLORS[0],
+    ready: false,
     connected: false,
     seatIndex: 0,
     team: "CITIZEN",

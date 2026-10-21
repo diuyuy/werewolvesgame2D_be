@@ -17,6 +17,7 @@ import type {
   NightAction,
   NightActionResult,
   Phase,
+  PlayerColor,
   PlayerId,
   PrivatePlayerState,
   PublicDayVote,
@@ -49,6 +50,7 @@ export type ErrorCode =
   | "NICKNAME_TAKEN"
   | "NICKNAME_INVALID"
   // 방/로비
+  | "COLOR_TAKEN"
   | "ROOM_NOT_FOUND"
   | "ROOM_FULL"
   | "ROOM_IN_GAME"
@@ -119,7 +121,9 @@ export interface RoomSummary {
 export interface LobbyPlayer {
   id: PlayerId;
   nickname: string;
+  color: PlayerColor;
   isHost: boolean;
+  /** 방장은 준비 없이 시작하므로 항상 무시한다. */
   ready: boolean;
   connected: boolean;
 }
@@ -172,6 +176,14 @@ export interface RoomKickPayload {
 
 export interface RoomSetReadyPayload {
   ready: boolean;
+}
+
+export interface RoomSetNicknamePayload {
+  nickname: string;
+}
+
+export interface RoomSetColorPayload {
+  color: PlayerColor;
 }
 
 export interface RoomUpdateSettingsPayload {
@@ -235,6 +247,12 @@ export interface ChatSendPayload {
 
 export interface ClientToServerEvents {
   /* 로비 */
+  /** 방장이 아닌 플레이어만 허용. 로비에서만 가능. */
+  "room:setReady": (p: RoomSetReadyPayload, ack: AckCallback) => void;
+  /** 로비에서만 허용. 방 안에서 중복되면 NICKNAME_TAKEN. */
+  "room:setNickname": (p: RoomSetNicknamePayload, ack: AckCallback) => void;
+  /** 로비에서만 허용. 다른 플레이어가 쓰는 색이면 COLOR_TAKEN. */
+  "room:setColor": (p: RoomSetColorPayload, ack: AckCallback) => void;
   "room:leave": (ack: AckCallback) => void;
   /** 방장이 방을 닫는다. */
   "room:close": (ack: AckCallback) => void;

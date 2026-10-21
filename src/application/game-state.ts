@@ -70,6 +70,7 @@ export function toPublicGameState(state: GameState): PublicGameState {
 			return {
 				id,
 				nickname: p.nickname,
+				color: p.color,
 				seatIndex: p.seatIndex,
 				connected: p.connected,
 				alive: p.alive,
