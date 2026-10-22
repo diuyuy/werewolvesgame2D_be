@@ -8,6 +8,7 @@ import type {
 const roles: readonly RoleId[] = [
   "DOCTOR",
   "GUARD",
+  "DETECTIVE",
   "HUNTER",
   "DICTATOR",
   "WITCH",
@@ -35,6 +36,7 @@ export function isNightAction(value: unknown): value is NightAction {
     case "WIZARD_PROTECT":
       return true;
     case "DOCTOR_HEAL":
+    case "DETECTIVE_WATCH":
     case "GUARD_INVESTIGATE":
     case "WITCH_DEATH_POTION":
     case "ANESTHETIST_SEDATE":
@@ -100,6 +102,11 @@ export function getAvailableNightActions(
     case "GUARD":
       return others.map((target) => ({
         type: "GUARD_INVESTIGATE",
+        targetId: target.id,
+      }));
+    case "DETECTIVE":
+      return others.map((target) => ({
+        type: "DETECTIVE_WATCH",
         targetId: target.id,
       }));
     case "HUNTER":

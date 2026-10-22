@@ -1,4 +1,9 @@
-import { PLAYER_COLORS, type GameSettings, type GameState, type PlayerState } from "../../types/game.js";
+import {
+  type GameSettings,
+  type GameState,
+  PLAYER_COLORS,
+  type PlayerState,
+} from "../../types/game.js";
 
 /** 로비 기본 설정. 시작 전 방장이 실제 입장 인원에 맞춰 진영 인원을 설정한다. */
 export function createDefaultSettings(): GameSettings {
@@ -9,6 +14,7 @@ export function createDefaultSettings(): GameSettings {
       citizen: {
         DOCTOR: false,
         GUARD: false,
+        DETECTIVE: false,
         HUNTER: false,
         DICTATOR: false,
         WITCH: false,

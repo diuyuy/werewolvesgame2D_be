@@ -17,7 +17,15 @@ export const onEnterWolfVote: NonNullable<PhaseDef["onEnter"]> = (state) => {
   state.night = {
     day: state.day,
     sedatedIds,
+    detectiveCases: [],
     wolfVote: {
+      initialWolfIds: Object.values(state.players)
+        .filter(
+          (player) =>
+            player.alive &&
+            (player.team === "WEREWOLF" || player.role === "WHITE_WOLF"),
+        )
+        .map((player) => player.id),
       votes: {},
       chat: [],
       resolvedTargetId: null,

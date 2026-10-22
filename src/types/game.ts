@@ -72,7 +72,13 @@ export type TimedPhase = Extract<
 export type Team = "CITIZEN" | "WEREWOLF" | "INDEPENDENT";
 
 /** 7.1 시민 전용 */
-export type CitizenRole = "DOCTOR" | "GUARD" | "HUNTER" | "DICTATOR" | "WITCH";
+export type CitizenRole =
+  | "DOCTOR"
+  | "GUARD"
+  | "HUNTER"
+  | "DICTATOR"
+  | "WITCH"
+  | "DETECTIVE";
 /** 7.2 늑대인간 전용 */
 export type WerewolfRole = "BLACK_WOLF";
 /** 7.3 공용 (시민·늑대인간 어느 쪽에도 배정 가능) */
@@ -168,6 +174,7 @@ export type AbilityState =
       lastHealDay: number | null;
     }
   | { role: "GUARD" }
+  | { role: "DETECTIVE" }
   | { role: "HUNTER" }
   | { role: "DICTATOR"; used: boolean }
   | { role: "WITCH"; healPotionUsed: boolean; deathPotionUsed: boolean }
@@ -227,6 +234,7 @@ export type NightAction =
   | null
   | { type: "DOCTOR_HEAL"; targetId: PlayerId }
   | { type: "GUARD_INVESTIGATE"; targetId: PlayerId }
+  | { type: "DETECTIVE_WATCH"; targetId: PlayerId }
   /** 밤에 발동만 하고, 사격 대상은 DICTATOR 페이즈에서 선택 */
   | { type: "DICTATOR_ACTIVATE" }
   | { type: "WITCH_HEAL_POTION" }
@@ -252,11 +260,29 @@ export interface ChatMessage {
   sentAt: Timestamp;
 }
 
+/** DAY에만 탐정 본인에게 전달. 순서는 무작위이며 실제 범인을 구분하지 않는다. */
+export interface DetectiveResult {
+  day: number;
+  targetId: PlayerId;
+  suspectIds: PlayerId[];
+}
+
+/** 서버 전용. 밤에 후보를 확정하고 DAY 진입 시 결과를 한 번만 추첨한다. */
+export interface DetectiveCase {
+  detectiveId: PlayerId;
+  targetId: PlayerId;
+  culpritIds: PlayerId[];
+  result: DetectiveResult | null;
+}
+
 export interface NightState {
   day: number;
   /** 이번 밤 늑대 투표·능력 사용 불가. 낮 투표에는 영향 없음 */
   sedatedIds: PlayerId[];
+  detectiveCases: DetectiveCase[];
   wolfVote: {
+    /** WOLF_VOTE 시작 시 생존한 늑대 및 하얀 늑대. 마취·투표 여부 무관. */
+    initialWolfIds: PlayerId[];
     /** 하얀 늑대 포함. 투표자 → 대상 */
     votes: Record<PlayerId, PlayerId>;
     chat: ChatMessage[];
@@ -576,7 +602,7 @@ export interface PrivateAbilityView {
   remainingUses: number | null;
   /** 마녀 전용 */
   witchPotions?: { heal: boolean; death: boolean };
-  /** 의사·마취사: 연속 대상 제한 / 암살자: 자기 자신을 선택 불가 대상으로 제공 */
+  /** 의사·마취사: 연속 대상 제한 / 암살자·탐정: 자기 자신 선택 불가 */
   blockedTargetIds?: PlayerId[];
 }
 
@@ -625,6 +651,9 @@ export interface PrivatePlayerState {
 
   /** HUNTER/DICTATOR 페이즈에서 내가 사격자인지 */
   isShooter: boolean;
+
+  /** 해당 DAY에만 제공하는 탐정 결과. 사망·직업 상실 시 또는 결과가 없으면 null. */
+  detectiveResult: DetectiveResult | null;
 
   /** 경비병/묘지기 조사 결과 누적 */
   investigations: InvestigationResult[];

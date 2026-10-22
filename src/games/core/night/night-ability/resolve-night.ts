@@ -42,7 +42,11 @@ export function resolveNight(state: GameState): void {
   let healingPotion = false;
   let infectionTargetId: PlayerId | null = null;
   const wizardProtected = new Set<PlayerId>();
-  const attacks: Array<{ targetId: PlayerId; cause: DeathCause }> = [];
+  const attacks: Array<{
+    targetId: PlayerId;
+    cause: DeathCause;
+    culpritIds: PlayerId[];
+  }> = [];
   const revealTargets = new Set<PlayerId>();
   const engineerTargets = new Set<PlayerId>();
   const sedatedIds = new Set<PlayerId>();
@@ -77,7 +81,11 @@ export function resolveNight(state: GameState): void {
         if (ability?.role === "WITCH") ability.healPotionUsed = true;
         break;
       case "WITCH_DEATH_POTION":
-        attacks.push({ targetId: action.targetId, cause: "DEATH_POTION" });
+        attacks.push({
+          targetId: action.targetId,
+          cause: "DEATH_POTION",
+          culpritIds: [playerId],
+        });
         if (ability?.role === "WITCH") ability.deathPotionUsed = true;
         break;
       case "BLACK_WOLF_INFECT":
@@ -101,11 +109,19 @@ export function resolveNight(state: GameState): void {
         engineerTargets.add(action.targetId);
         break;
       case "WHITE_WOLF_KILL":
-        attacks.push({ targetId: action.targetId, cause: "WHITE_WOLF_ATTACK" });
+        attacks.push({
+          targetId: action.targetId,
+          cause: "WHITE_WOLF_ATTACK",
+          culpritIds: [playerId],
+        });
         if (ability?.role === "WHITE_WOLF") ability.lastUsedDay = state.day;
         break;
       case "ASSASSIN_KILL":
-        attacks.push({ targetId: action.targetId, cause: "ASSASSIN_ATTACK" });
+        attacks.push({
+          targetId: action.targetId,
+          cause: "ASSASSIN_ATTACK",
+          culpritIds: [playerId],
+        });
         break;
       case "WIZARD_PROTECT":
         wizardProtected.add(playerId);
@@ -122,10 +138,12 @@ export function resolveNight(state: GameState): void {
         attacks.push({
           targetId: success ? target.id : playerId,
           cause: success ? "WIZARD_GUESS" : "WIZARD_BACKFIRE",
+          culpritIds: [playerId],
         });
         break;
       }
-      // 조사는 제출 시에만 실행한다.
+      // 탐정은 최종 밤 사망 확정 후 판정한다. 조사는 제출 시에만 실행한다.
+      case "DETECTIVE_WATCH":
       case "GUARD_INVESTIGATE":
       case "GRAVEKEEPER_INVESTIGATE":
         break;
@@ -146,7 +164,11 @@ export function resolveNight(state: GameState): void {
     Object.hasOwn(state.players, wolfTargetId) &&
     state.players[wolfTargetId].alive
   ) {
-    attacks.unshift({ targetId: wolfTargetId, cause: "WOLF_ATTACK" });
+    attacks.unshift({
+      targetId: wolfTargetId,
+      cause: "WOLF_ATTACK",
+      culpritIds: night.wolfVote.initialWolfIds,
+    });
   }
 
   if (!attacks.some((attack) => attack.targetId === protectedId)) {
@@ -166,6 +188,7 @@ export function resolveNight(state: GameState): void {
     (a, b) => (attackOrder[a.cause] ?? 5) - (attackOrder[b.cause] ?? 5),
   );
   const deaths = new Map<PlayerId, DeathCause>();
+  const culpritsByTarget = new Map<PlayerId, Set<PlayerId>>();
   const wizardShieldedIds = new Set<PlayerId>();
   effects.wizardShieldNotice = false;
 
@@ -183,6 +206,10 @@ export function resolveNight(state: GameState): void {
       if (!healingPotion) effects.wizardShieldNotice = true;
       continue;
     }
+    const culprits =
+      culpritsByTarget.get(attack.targetId) ?? new Set<PlayerId>();
+    for (const id of attack.culpritIds) culprits.add(id);
+    culpritsByTarget.set(attack.targetId, culprits);
     if (!deaths.has(attack.targetId)) deaths.set(attack.targetId, attack.cause);
   }
   // 물약 사용 시 자기 보호로 막은 실제 피격도 치료 연출에 포함한다.
@@ -220,6 +247,16 @@ export function resolveNight(state: GameState): void {
     }
   }
 
+  // 대표 사망 원인뿐 아니라 보호에 막히지 않은 모든 공격의 범인을 보관한다.
+  night.detectiveCases = actions.flatMap(([detectiveId, action]) => {
+    if (action.type !== "DETECTIVE_WATCH" || !deaths.has(action.targetId))
+      return [];
+    const culpritIds = [...(culpritsByTarget.get(action.targetId) ?? [])];
+    return culpritIds.length > 0
+      ? [{ detectiveId, targetId: action.targetId, culpritIds, result: null }]
+      : [];
+  });
+
   // 사망 기록의 대표 원인이 아닌 암살도, 자체적으로 막히지 않았다면 성공이다.
   // 암살자의 생존 여부와 무관하게 사망 당시 직업을 보관한다.
   for (const [playerId, action] of actions) {
@@ -251,6 +288,7 @@ export function resolveNight(state: GameState): void {
     if (
       target.role === "DOCTOR" ||
       target.role === "GUARD" ||
+      target.role === "DETECTIVE" ||
       target.role === "HUNTER" ||
       target.role === "DICTATOR" ||
       target.role === "WITCH" ||
