@@ -46,7 +46,7 @@ function deathEffectMs(cause: DeathCause): number {
 function deathSceneMs(death: DeathRecord, blind: boolean): number {
   const isHunter = death.roleAtDeath === "HUNTER";
   const pose = isHunter
-    ? SHOT_SCENE.weaponFadeMs
+    ? 1000
     : DEATH_SCENE.tipMs + DEATH_SCENE.settleMs;
   const announce = !isHunter && !blind ? ANNOUNCEMENT_TOTAL_MS : 0;
   return FOCUS_FRAME_MS + deathEffectMs(death.cause) + pose + announce;
@@ -108,10 +108,10 @@ export function voteResultSceneMs(state: GameState): number {
   const killedId = state.lastVoteResult?.killedId;
   const death = killedId ? state.players[killedId]?.death : null;
   const blind = state.settings.modes.blind;
-  if (!death) return ANNOUNCEMENT_TOTAL_MS + (blind ? 1000 : 0);
+  if (!death) return ANNOUNCEMENT_TOTAL_MS + (blind ? 1000 : 0) + 1000;
 
   const extraHoldMs = blind ? 3300 : 0;
-  return deathSceneMs(death, blind) + extraHoldMs;
+  return deathSceneMs(death, blind) + extraHoldMs + 1000;
 }
 
 /** 프런트 playShotResult와 동일한 사격 결과 연출 전체 시간(상한). */
