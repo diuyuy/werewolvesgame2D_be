@@ -63,6 +63,7 @@ export function returnRoomToLobby(room: Room): void {
   for (const id of room.state.seatOrder) {
     const previous = players[id];
     const player = createLobbyPlayer(id, previous.nickname);
+    player.ready = true;
     player.color = previous.color;
     player.connected = previous.connected;
     player.seatIndex = previous.seatIndex;
