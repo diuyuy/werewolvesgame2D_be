@@ -153,6 +153,7 @@ export function shotResultSceneMs(state: GameState): number {
     SHOT_SCENE.holdMs +
     inaugurationMs +
     announceMs +
+    (isHunter ? 0 : 2000) +
     (state.settings.modes.blind ? 2000 : 0)
   );
 }
