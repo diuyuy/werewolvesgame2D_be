@@ -27,6 +27,7 @@ export const onEnterWolfVote: NonNullable<PhaseDef["onEnter"]> = (state) => {
         )
         .map((player) => player.id),
       votes: {},
+      proposals: {},
       chat: [],
       resolvedTargetId: null,
       resolved: false,

@@ -4,6 +4,7 @@ import type {
   AckCallback,
   DayVotePayload,
   MayorVotePayload,
+  NightWolfProposePayload,
   NightWolfVotePayload,
   TypedServerSocket,
 } from "../../types/socket.js";
@@ -48,12 +49,29 @@ export function handleWolfVote(
   payload: NightWolfVotePayload,
   ack: AckCallback,
 ): void {
-  runGameHandler(socket, "night:wolfVote", ack, (room) => {
+  handleWolfSelection(socket, payload, ack, "night:wolfVote");
+}
+
+export function handleWolfPropose(
+  socket: TypedServerSocket,
+  payload: NightWolfProposePayload,
+  ack: AckCallback,
+): void {
+  handleWolfSelection(socket, payload, ack, "night:wolfPropose");
+}
+
+function handleWolfSelection(
+  socket: TypedServerSocket,
+  payload: NightWolfVotePayload | NightWolfProposePayload,
+  ack: AckCallback,
+  type: "night:wolfVote" | "night:wolfPropose",
+): void {
+  runGameHandler(socket, type, ack, (room) => {
     requirePayload(payload);
     if (typeof payload.targetId !== "string")
       throw new ApplicationError("BAD_REQUEST", "Invalid targetId");
     const result = submitCommand<void>(room, "WOLF_VOTE", {
-      type: "night:wolfVote",
+      type,
       playerId: socket.data.playerId,
       targetId: payload.targetId,
     });

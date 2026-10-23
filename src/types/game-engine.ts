@@ -17,6 +17,7 @@ export type GameCmd = { playerId: PlayerId } & (
   | { type: "mayor:vote"; targetId: PlayerId }
   | { type: "mayor:nominate"; targetId: PlayerId }
   | { type: "night:wolfVote"; targetId: PlayerId }
+  | { type: "night:wolfPropose"; targetId: PlayerId }
   | { type: "night:submitAction"; action: NightAction }
   | { type: "day:vote"; choice: VoteChoice }
   | { type: "hunter:shoot"; targetId: PlayerId | null }

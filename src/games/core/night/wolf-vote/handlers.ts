@@ -5,7 +5,23 @@ import { getEligibleWolfVoters, isLivingTarget } from "./eligible-voters.js";
 
 /** 자신과 같은 편을 포함한 생존자에게 투표하며, 종료 전에는 변경할 수 있다. */
 export function handleWolfVote(state: GameState, cmd: GameCmd): Ack {
-  if (cmd.type !== "night:wolfVote") {
+  return handleWolfSelection(state, cmd, "night:wolfVote");
+}
+
+/** 제안은 최신 대상만 유지하며, 실제 투표나 완료 여부에 영향을 주지 않는다. */
+export function handleWolfPropose(state: GameState, cmd: GameCmd): Ack {
+  return handleWolfSelection(state, cmd, "night:wolfPropose");
+}
+
+function handleWolfSelection(
+  state: GameState,
+  cmd: GameCmd,
+  type: "night:wolfVote" | "night:wolfPropose",
+): Ack {
+  if (
+    cmd.type !== type ||
+    (cmd.type !== "night:wolfVote" && cmd.type !== "night:wolfPropose")
+  ) {
     return {
       ok: false,
       error: { code: "BAD_REQUEST", message: "Invalid command" },
@@ -68,8 +84,9 @@ export function handleWolfVote(state: GameState, cmd: GameCmd): Ack {
     };
   }
 
-  night.wolfVote.votes = {
-    ...night.wolfVote.votes,
+  const field = cmd.type === "night:wolfPropose" ? "proposals" : "votes";
+  night.wolfVote[field] = {
+    ...night.wolfVote[field],
     [cmd.playerId]: cmd.targetId,
   };
 

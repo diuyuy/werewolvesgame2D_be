@@ -285,6 +285,8 @@ export interface NightState {
     initialWolfIds: PlayerId[];
     /** 하얀 늑대 포함. 투표자 → 대상 */
     votes: Record<PlayerId, PlayerId>;
+    /** 제안자 → 최신 대상. 실제 투표·집계·조기 종료에는 반영하지 않는다. */
+    proposals: Record<PlayerId, PlayerId>;
     chat: ChatMessage[];
     /** WOLF_VOTE 종료 시 확정. 유효 투표가 없으면 null */
     resolvedTargetId: PlayerId | null;
@@ -615,6 +617,8 @@ export interface PrivateNightView {
   infectionTargetId: PlayerId | null;
   /** 늑대 진영(하얀 늑대 포함)만: 늑대 투표 현황 */
   wolfVotes: Record<PlayerId, PlayerId> | null;
+  /** 늑대 진영(하얀 늑대 포함)만: 제안자 → 최신 대상 */
+  wolfProposals: Record<PlayerId, PlayerId> | null;
   /** 늑대 진영만: 늑대 채팅 */
   wolfChat: ChatMessage[] | null;
 }

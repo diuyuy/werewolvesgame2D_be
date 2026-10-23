@@ -36,7 +36,10 @@ import { onEnterNightAbility } from "../core/night/night-ability/on-enter.js";
 import { onExitNightAbility } from "../core/night/night-ability/on-exit.js";
 import { checkWolfVoteComplete } from "../core/night/wolf-vote/check-complete.js";
 import { getEligibleWolfVoters } from "../core/night/wolf-vote/eligible-voters.js";
-import { handleWolfVote } from "../core/night/wolf-vote/handlers.js";
+import {
+  handleWolfPropose,
+  handleWolfVote,
+} from "../core/night/wolf-vote/handlers.js";
 import { onEnterWolfVote } from "../core/night/wolf-vote/on-enter.js";
 import { onExitWolfVote } from "../core/night/wolf-vote/on-exit.js";
 import { onEnterRoleReveal } from "../core/role-reveal/on-enter.js";
@@ -79,7 +82,10 @@ export const phaseList: PhaseDef[] = [
       getEligibleWolfVoters(state).length === 0 ? 4000 : 3000,
     onEnter: onEnterWolfVote,
     onExit: onExitWolfVote,
-    handlers: { "night:wolfVote": handleWolfVote },
+    handlers: {
+      "night:wolfVote": handleWolfVote,
+      "night:wolfPropose": handleWolfPropose,
+    },
     checkComplete: checkWolfVoteComplete,
     next: () => "NIGHT_ABILITY",
   },

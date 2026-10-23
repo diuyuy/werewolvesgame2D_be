@@ -13,6 +13,7 @@ import { handleSync } from "./games/handle-sync.js";
 import {
   handleDayVote,
   handleMayorVote,
+  handleWolfPropose,
   handleWolfVote,
 } from "./games/handle-votes.js";
 import { handleClose } from "./room/handle-close.js";
@@ -41,6 +42,9 @@ export async function registerHandlers(
   );
   socket.on("night:wolfVote", (payload, ack) =>
     handleWolfVote(socket, payload, ack),
+  );
+  socket.on("night:wolfPropose", (payload, ack) =>
+    handleWolfPropose(socket, payload, ack),
   );
   socket.on("night:submitAction", (payload, ack) =>
     handleSubmitAction(socket, payload, ack),

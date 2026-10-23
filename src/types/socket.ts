@@ -225,6 +225,10 @@ export interface NightWolfVotePayload {
   targetId: PlayerId;
 }
 
+export interface NightWolfProposePayload {
+  targetId: PlayerId;
+}
+
 /* ---- 낮 ---- */
 
 export interface DayVotePayload {
@@ -290,6 +294,8 @@ export interface ClientToServerEvents {
 
   /** WOLF_VOTE에서만 허용 */
   "night:wolfVote": (p: NightWolfVotePayload, ack: AckCallback) => void;
+  /** WOLF_VOTE에서만 허용. 마취된 늑대는 불가. 변경 가능하며 실제 투표로 집계하지 않는다. */
+  "night:wolfPropose": (p: NightWolfProposePayload, ack: AckCallback) => void;
 
   "day:vote": (p: DayVotePayload, ack: AckCallback) => void;
 

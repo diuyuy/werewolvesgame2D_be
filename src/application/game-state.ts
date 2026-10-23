@@ -231,6 +231,7 @@ export function toPrivatePlayerState(
               ? night.wolfVote.resolvedTargetId
               : null,
           wolfVotes: wolf ? night.wolfVote.votes : null,
+          wolfProposals: wolf ? night.wolfVote.proposals : null,
           wolfChat: wolf ? night.wolfVote.chat : null,
         }
       : null,
