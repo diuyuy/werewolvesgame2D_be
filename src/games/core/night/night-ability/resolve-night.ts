@@ -46,6 +46,8 @@ export function resolveNight(state: GameState): void {
     targetId: PlayerId;
     cause: DeathCause;
     culpritIds: PlayerId[];
+    /** 본인 능력 처치의 정보 수령자. 늑대 투표 및 추측 실패에는 지정하지 않는다. */
+    independentKillerId?: PlayerId;
   }> = [];
   const revealTargets = new Set<PlayerId>();
   const engineerTargets = new Set<PlayerId>();
@@ -113,6 +115,7 @@ export function resolveNight(state: GameState): void {
           targetId: action.targetId,
           cause: "WHITE_WOLF_ATTACK",
           culpritIds: [playerId],
+          independentKillerId: playerId,
         });
         if (ability?.role === "WHITE_WOLF") ability.lastUsedDay = state.day;
         break;
@@ -121,6 +124,7 @@ export function resolveNight(state: GameState): void {
           targetId: action.targetId,
           cause: "ASSASSIN_ATTACK",
           culpritIds: [playerId],
+          independentKillerId: playerId,
         });
         break;
       case "WIZARD_PROTECT":
@@ -139,6 +143,7 @@ export function resolveNight(state: GameState): void {
           targetId: success ? target.id : playerId,
           cause: success ? "WIZARD_GUESS" : "WIZARD_BACKFIRE",
           culpritIds: [playerId],
+          independentKillerId: success ? playerId : undefined,
         });
         break;
       }
@@ -189,6 +194,10 @@ export function resolveNight(state: GameState): void {
   );
   const deaths = new Map<PlayerId, DeathCause>();
   const culpritsByTarget = new Map<PlayerId, Set<PlayerId>>();
+  const independentKillCandidates: Array<{
+    killerId: PlayerId;
+    targetId: PlayerId;
+  }> = [];
   const wizardShieldedIds = new Set<PlayerId>();
   effects.wizardShieldNotice = false;
 
@@ -205,6 +214,12 @@ export function resolveNight(state: GameState): void {
       // 의사 치료는 위에서 우선 적용한다. 마녀가 치료한 밤도 보호 공지는 숨긴다.
       if (!healingPotion) effects.wizardShieldNotice = true;
       continue;
+    }
+    if (attack.independentKillerId !== undefined) {
+      independentKillCandidates.push({
+        killerId: attack.independentKillerId,
+        targetId: attack.targetId,
+      });
     }
     const culprits =
       culpritsByTarget.get(attack.targetId) ?? new Set<PlayerId>();
@@ -257,20 +272,12 @@ export function resolveNight(state: GameState): void {
       : [];
   });
 
-  // 사망 기록의 대표 원인이 아닌 암살도, 자체적으로 막히지 않았다면 성공이다.
-  // 암살자의 생존 여부와 무관하게 사망 당시 직업을 보관한다.
-  for (const [playerId, action] of actions) {
-    if (
-      action.type !== "ASSASSIN_KILL" ||
-      healingPotion ||
-      action.targetId === protectedId ||
-      wizardProtected.has(action.targetId)
-    )
-      continue;
-
-    const death = records.find((record) => record.playerId === action.targetId);
+  // 대표 사망 원인과 무관하게 본인의 공격이 보호를 통과하고 최종 사망한 경우만 기록한다.
+  // 능력 사용자가 같은 밤 사망하거나 감염되더라도 결과는 유지한다.
+  for (const { killerId, targetId } of independentKillCandidates) {
+    const death = records.find((record) => record.playerId === targetId);
     if (death) {
-      state.players[playerId].assassinations.push({
+      state.players[killerId].independentKills.push({
         day: state.day,
         targetId: death.playerId,
         team: death.teamAtDeath,

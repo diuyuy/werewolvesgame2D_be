@@ -55,7 +55,7 @@ export function createLobbyPlayer(id: string, nickname: string): PlayerState {
     lastNightInfected: false,
     ability: null,
     investigations: [],
-    assassinations: [],
+    independentKills: [],
     alive: true,
     death: null,
   };

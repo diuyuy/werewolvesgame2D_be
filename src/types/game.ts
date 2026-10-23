@@ -218,8 +218,8 @@ export interface PlayerState {
   ability: AbilityState | null;
   /** 본인에게만 공개하는 조사 당시 결과의 누적 스냅샷. */
   investigations: InvestigationResult[];
-  /** 성공한 암살 당시 직업의 누적 스냅샷. 개인 상태에는 DAY 진입 후 제공한다. */
-  assassinations: AssassinationResult[];
+  /** 독립 진영의 능력 처치 성공 당시 진영·직업의 누적 스냅샷. DAY 진입 후 제공한다. */
+  independentKills: IndependentKillResult[];
 
   alive: boolean;
   death: DeathRecord | null;
@@ -400,8 +400,8 @@ export type InvestigationResult = {
   role: RoleId | null;
 };
 
-/** 성공한 암살의 사망 당시 진영·직업. */
-export interface AssassinationResult {
+/** 독립 진영 본인의 능력으로 처치한 대상의 사망 당시 진영·직업. 늑대 투표·자멸 제외. */
+export interface IndependentKillResult {
   day: number;
   targetId: PlayerId;
   team: Team;
@@ -661,6 +661,6 @@ export interface PrivatePlayerState {
 
   /** 경비병/묘지기 조사 결과 누적 */
   investigations: InvestigationResult[];
-  /** 성공한 암살 결과 누적. DAY 진입부터 공개하며, 바로 게임 종료 시에도 제공한다. */
-  assassinations: AssassinationResult[];
+  /** 독립 진영의 능력 처치 결과 누적. 본인에게만 DAY 진입부터 제공하며, 바로 게임 종료 시에도 제공한다. */
+  independentKills: IndependentKillResult[];
 }

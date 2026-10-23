@@ -299,7 +299,7 @@ describe("resolveNight", () => {
       resolveNight(state);
 
       expect(state.players.assassin.alive).toBe(false);
-      expect(state.players.assassin.assassinations).toEqual([
+      expect(state.players.assassin.independentKills).toEqual([
         { day: 3, targetId: "target", team: "CITIZEN", role: "GUARD" },
       ]);
     });
@@ -324,7 +324,7 @@ describe("resolveNight", () => {
   });
 
   describe("보호와 회복", () => {
-    it("의사 치료는 동일 대상의 모든 공격과 암살·탐정 기록을 막는다", () => {
+    it("의사 치료는 동일 대상의 모든 공격과 독립 진영 처치·탐정 기록을 막는다", () => {
       const state = attackState();
       addDoctor(state, "target");
       state.mayorId = "target";
@@ -343,7 +343,9 @@ describe("resolveNight", () => {
         protectedId: "target",
         healedIds: [],
       });
-      expect(state.players.assassin.assassinations).toEqual([]);
+      for (const id of ["white", "assassin", "wizard"]) {
+        expect(state.players[id].independentKills).toEqual([]);
+      }
       expect(state.night.detectiveCases).toEqual([]);
       expect(state.mayorId).toBe("target");
       expect(state.pendingMayorId).toBeNull();
@@ -394,7 +396,9 @@ describe("resolveNight", () => {
         healPotionUsed: true,
         deathPotionUsed: false,
       });
-      expect(state.players.assassin.assassinations).toEqual([]);
+      for (const id of ["white", "assassin", "wizard"]) {
+        expect(state.players[id].independentKills).toEqual([]);
+      }
       expect(state.night.detectiveCases).toEqual([]);
       expect(state.mayorId).toBe("target");
     });
@@ -421,7 +425,9 @@ describe("resolveNight", () => {
         expect(state.players.wizard.alive).toBe(true);
         expect(state.deaths).toEqual([]);
         expect(state.pendingDayEffects.wizardShieldNotice).toBe(true);
-        expect(state.players.assassin.assassinations).toEqual([]);
+        for (const id of ["white", "assassin", "wizard"]) {
+          expect(state.players[id].independentKills).toEqual([]);
+        }
       },
     );
 
@@ -444,6 +450,144 @@ describe("resolveNight", () => {
         );
       },
     );
+  });
+
+  describe("독립 진영 능력 처치 정보", () => {
+    const attackers = [
+      {
+        role: "WHITE_WOLF",
+        action: { type: "WHITE_WOLF_KILL", targetId: "target" },
+      },
+      {
+        role: "ASSASSIN",
+        action: { type: "ASSASSIN_KILL", targetId: "target" },
+      },
+      {
+        role: "WIZARD",
+        action: {
+          type: "WIZARD_GUESS",
+          targetId: "target",
+          guess: { kind: "TEAM", team: "CITIZEN" },
+        },
+      },
+    ] satisfies Array<{ role: RoleId; action: NonNullable<NightAction> }>;
+
+    it.each(attackers)("$role: 같은 밤 사망해도 처치 정보를 기록한다", ({ role, action }) => {
+      const state = createState(
+        [player("actor", role), player("target", "GUARD")],
+        { actor: action },
+        "actor",
+      );
+
+      resolveNight(state);
+
+      expect(state.players.actor.alive).toBe(false);
+      expect(state.players.actor.independentKills).toEqual([
+        { day: 3, targetId: "target", team: "CITIZEN", role: "GUARD" },
+      ]);
+      expect(state.players.wolf.independentKills).toEqual([]);
+    });
+
+    it.each(attackers)("$role: 마취되면 결과를 생성하지 않는다", ({ role, action }) => {
+      const state = createState(
+        [player("actor", role), player("target")],
+        { actor: action },
+        "target",
+      );
+      state.night.sedatedIds = ["actor"];
+
+      resolveNight(state);
+
+      expect(state.players.target.alive).toBe(false);
+      expect(state.players.actor.independentKills).toEqual([]);
+    });
+
+    it("하얀 늑대는 늑대 투표에 참여해도 본인 능력을 쓰지 않으면 정보를 받지 않는다", () => {
+      const state = createState(
+        [player("white", "WHITE_WOLF"), player("target")],
+        {},
+        "target",
+      );
+      state.night.wolfVote.initialWolfIds = ["wolf", "white"];
+      state.night.wolfVote.votes.white = "target";
+
+      resolveNight(state);
+
+      expect(state.players.target.alive).toBe(false);
+      expect(state.players.white.independentKills).toEqual([]);
+    });
+
+    it("마법사 보호에 본인 공격이 막히면 다른 원인으로 사망해도 결과를 받지 않는다", () => {
+      const state = createState(
+        [
+          player("white", "WHITE_WOLF"),
+          player("assassin", "ASSASSIN"),
+          player("target", "WIZARD"),
+          player("wizard", "WIZARD"),
+        ],
+        {
+          white: { type: "WHITE_WOLF_KILL", targetId: "target" },
+          assassin: { type: "ASSASSIN_KILL", targetId: "target" },
+          target: { type: "WIZARD_PROTECT" },
+          wizard: {
+            type: "WIZARD_GUESS",
+            targetId: "target",
+            guess: { kind: "ROLE", role: "WIZARD" },
+          },
+        },
+      );
+
+      resolveNight(state);
+
+      expect(state.players.target.alive).toBe(false);
+      expect(state.players.white.independentKills).toEqual([]);
+      expect(state.players.assassin.independentKills).toEqual([]);
+      expect(state.players.wizard.independentKills).toEqual([
+        { day: 3, targetId: "target", team: "INDEPENDENT", role: "WIZARD" },
+      ]);
+    });
+
+    it("감염된 직업 없는 대상은 사망 당시 늑대 진영과 null 직업을 기록한다", () => {
+      const state = createState(
+        [
+          player("assassin", "ASSASSIN"),
+          player("target", null, { team: "WEREWOLF", originalRole: "GUARD" }),
+        ],
+        { assassin: { type: "ASSASSIN_KILL", targetId: "target" } },
+      );
+
+      resolveNight(state);
+
+      expect(state.players.assassin.independentKills).toEqual([
+        { day: 3, targetId: "target", team: "WEREWOLF", role: null },
+      ]);
+    });
+
+    it("능력 사용자가 같은 밤 감염되어 직업을 잃어도 결과를 유지한다", () => {
+      const state = createState(
+        [
+          player("black", "BLACK_WOLF"),
+          player("white", "WHITE_WOLF"),
+          player("target", "GUARD"),
+        ],
+        {
+          black: { type: "BLACK_WOLF_INFECT" },
+          white: { type: "WHITE_WOLF_KILL", targetId: "target" },
+        },
+        "white",
+      );
+
+      resolveNight(state);
+
+      expect(state.players.white).toMatchObject({
+        alive: true,
+        team: "WEREWOLF",
+        role: null,
+      });
+      expect(state.players.white.independentKills).toEqual([
+        { day: 3, targetId: "target", team: "CITIZEN", role: "GUARD" },
+      ]);
+    });
   });
 
   describe("마법사 추측", () => {
@@ -480,6 +624,11 @@ describe("resolveNight", () => {
         expect(state.players.target.alive).toBe(!success);
         expect(state.players.wizard.alive).toBe(shield);
         expect(state.pendingDayEffects.wizardShieldNotice).toBe(shield);
+        expect(state.players.wizard.independentKills).toEqual(
+          success
+            ? [{ day: 3, targetId: "target", team: "CITIZEN", role: "GUARD" }]
+            : [],
+        );
         if (success)
           expect(state.players.target.death?.cause).toBe("WIZARD_GUESS");
       },
@@ -669,9 +818,11 @@ describe("resolveNight", () => {
           result: null,
         },
       ]);
-      expect(state.players.assassin.assassinations).toEqual([
-        { day: 3, targetId: "target", team: "CITIZEN", role: "GUARD" },
-      ]);
+      for (const id of ["white", "assassin", "wizard"]) {
+        expect(state.players[id].independentKills).toEqual([
+          { day: 3, targetId: "target", team: "CITIZEN", role: "GUARD" },
+        ]);
+      }
     });
 
     it("감염으로 생존한 대상은 탐정 사건에 포함하지 않는다", () => {
