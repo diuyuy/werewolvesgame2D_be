@@ -120,6 +120,9 @@ export function toPublicGameState(state: GameState): PublicGameState {
     engineerDetections: dayVisible
       ? state.pendingDayEffects.engineerDetections
       : [],
+    detectiveReveals: dayVisible
+      ? state.pendingDayEffects.detectiveReveals
+      : [],
     lastNightResult: state.lastNightResult
       ? {
           lastNightDeaths: state.lastNightResult.deaths.map((d) =>
@@ -251,14 +254,6 @@ export function toPrivatePlayerState(
     isShooter:
       (state.phase === "HUNTER" && state.hunter?.shooterId === id) ||
       (state.phase === "DICTATOR" && state.dictator?.shooterId === id),
-    detectiveResult:
-      state.phase === "DAY" &&
-      p.alive &&
-      p.role === "DETECTIVE" &&
-      state.night?.day === state.day
-        ? (state.night.detectiveCases.find((entry) => entry.detectiveId === id)
-            ?.result ?? null)
-        : null,
     investigations: p.investigations,
     // 밤 결과·사냥꾼·독재자·시장 승계 중에는 당일 능력 처치 결과를 숨긴다.
     // DAY에 진입한 결과는 이후 밤과 재접속 시에도 계속 제공한다.

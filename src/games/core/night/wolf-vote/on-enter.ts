@@ -45,5 +45,6 @@ export const onEnterWolfVote: NonNullable<PhaseDef["onEnter"]> = (state) => {
     infectionNotice: false,
     informantReveals: [],
     engineerDetections: [],
+    detectiveReveals: [],
   };
 };

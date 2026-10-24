@@ -141,7 +141,12 @@ describe("resolveDetectiveResults", () => {
   });
 
   it("기존 결과가 있으면 동일 객체를 유지하고 다시 추첨하지 않는다", () => {
-    const result = { day: 3, targetId: "target", suspectIds: ["culprit"] };
+    const result = {
+      detectiveId: "detective",
+      day: 3,
+      targetId: "target",
+      suspectIds: ["culprit"],
+    };
     const investigation = createCase({ result });
 
     resolveDetectiveResults(createState([investigation]));
@@ -160,6 +165,7 @@ describe("resolveDetectiveResults", () => {
     resolveDetectiveResults(state);
 
     expect(investigation.result).toEqual({
+      detectiveId: "detective",
       day: 3,
       targetId: "target",
       suspectIds: [culpritIds[index], index === 0 ? "bystander" : "culprit"],
@@ -204,6 +210,7 @@ describe("resolveDetectiveResults", () => {
       resolveDetectiveResults(createState([investigation]));
 
       expect(investigation.result).toEqual({
+        detectiveId: "detective",
         day: 3,
         targetId: "target",
         suspectIds: expected,
@@ -242,6 +249,7 @@ describe("resolveDetectiveResults", () => {
       resolveDetectiveResults(state);
 
       expect(investigation.result).toEqual({
+        detectiveId: "detective",
         day: 3,
         targetId: "target",
         suspectIds: ["culprit"],
@@ -288,11 +296,13 @@ describe("resolveDetectiveResults", () => {
 
     expect(skipped.result).toBeNull();
     expect(first.result).toEqual({
+      detectiveId: "detective",
       day: 3,
       targetId: "target",
       suspectIds: ["culprit", "bystander"],
     });
     expect(second.result).toEqual({
+      detectiveId: "second-detective",
       day: 3,
       targetId: "second-target",
       suspectIds: ["detective", "culprit"],

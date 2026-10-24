@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import type { GameState } from "../../../types/game.js";
 
-/** DAY 진입 시 한 번만 추첨한다. 동기화·개인 상태 조회에서는 난수를 사용하지 않는다. */
+/** 낮 공지 판정 직전에 한 번만 추첨한다. 상태 조회에서는 난수를 사용하지 않는다. */
 export function resolveDetectiveResults(state: GameState): void {
   const night = state.night;
   if (!night || night.day !== state.day) return;
@@ -28,9 +28,14 @@ export function resolveDetectiveResults(state: GameState): void {
       if (randomInt(2) === 1) suspectIds.reverse();
     }
     investigation.result = {
+      detectiveId: detective.id,
       day: state.day,
       targetId: investigation.targetId,
       suspectIds,
     };
   }
+
+  state.pendingDayEffects.detectiveReveals = night.detectiveCases.flatMap(
+    ({ result }) => (result ? [result] : []),
+  );
 }

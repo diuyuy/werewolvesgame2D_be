@@ -45,9 +45,7 @@ function deathEffectMs(cause: DeathCause): number {
 /** 사냥꾼은 총을 들며, 사냥꾼·블라인드 모드는 진영 알림을 생략한다. */
 function deathSceneMs(death: DeathRecord, blind: boolean): number {
   const isHunter = death.roleAtDeath === "HUNTER";
-  const pose = isHunter
-    ? 1000
-    : DEATH_SCENE.tipMs + DEATH_SCENE.settleMs;
+  const pose = isHunter ? 1000 : DEATH_SCENE.tipMs + DEATH_SCENE.settleMs;
   const announce = !isHunter && !blind ? ANNOUNCEMENT_TOTAL_MS : 0;
   return FOCUS_FRAME_MS + deathEffectMs(death.cause) + pose + announce;
 }
@@ -83,12 +81,14 @@ export function dayAnnounceSceneMs(state: GameState): number {
     infectionNotice,
     informantReveals,
     engineerDetections,
+    detectiveReveals,
   } = state.pendingDayEffects;
   if (
     !wizardShieldNotice &&
     !infectionNotice &&
     informantReveals.length === 0 &&
-    engineerDetections.length === 0
+    engineerDetections.length === 0 &&
+    detectiveReveals.length === 0
   ) {
     return 0;
   }
@@ -99,6 +99,10 @@ export function dayAnnounceSceneMs(state: GameState): number {
     (infectionNotice ? 5500 : 0) +
     informantReveals.length * 6500 +
     (engineerDetections.length > 0 ? 2000 : 0) +
+    detectiveReveals.reduce(
+      (sum, reveal) => sum + (reveal.suspectIds.length === 1 ? 4_000 : 5_500),
+      0,
+    ) +
     (state.settings.modes.blind ? 1000 : 0)
   );
 }

@@ -94,6 +94,7 @@ export function createLobbyState(
       infectionNotice: false,
       informantReveals: [],
       engineerDetections: [],
+      detectiveReveals: [],
     },
     lastNightResult: null,
     lastVoteResult: null,

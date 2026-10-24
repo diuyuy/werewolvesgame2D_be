@@ -2,7 +2,6 @@ import type { GameState, VoteTally } from "../../../types/game.js";
 import type { GameCmd, PhaseDef } from "../../../types/game-engine.js";
 import type { Ack } from "../../../types/socket.js";
 import { vacateMayor } from "../mayor/office.js";
-import { resolveDetectiveResults } from "./detective.js";
 
 export function voteWeight(state: GameState, id: string): number {
   return state.mayorId === id ? 1.5 : 1;
@@ -67,7 +66,6 @@ export function handleDayVote(state: GameState, cmd: GameCmd): Ack {
 
 export const onEnterDay: NonNullable<PhaseDef["onEnter"]> = (state) => {
   state.dayVote = { day: state.day, votes: {}, timerShortened: false };
-  resolveDetectiveResults(state);
 };
 
 export const checkDayComplete: NonNullable<PhaseDef["checkComplete"]> = (

@@ -58,7 +58,7 @@ export type Phase =
   | "HUNTER_RESULT"
   | "DICTATOR"
   | "DICTATOR_RESULT"
-  | "DAY_ANNOUNCE" // 마법사 보호·감염·밀고자·엔지니어 공지 연출 (내용 없으면 생략)
+  | "DAY_ANNOUNCE" // 마법사 보호·감염·밀고자·엔지니어·탐정 공지 연출 (내용 없으면 생략)
   | "DAY" // 토론 + 투표 통합
   | "VOTE_RESULT"
   | "GAME_OVER";
@@ -260,19 +260,20 @@ export interface ChatMessage {
   sentAt: Timestamp;
 }
 
-/** DAY에만 탐정 본인에게 전달. 순서는 무작위이며 실제 범인을 구분하지 않는다. */
-export interface DetectiveResult {
+/** DAY_ANNOUNCE부터 전체 공개. 순서는 무작위이며 실제 범인을 구분하지 않는다. */
+export interface DetectiveReveal {
+  detectiveId: PlayerId;
   day: number;
   targetId: PlayerId;
   suspectIds: PlayerId[];
 }
 
-/** 서버 전용. 밤에 후보를 확정하고 DAY 진입 시 결과를 한 번만 추첨한다. */
+/** 서버 전용. 밤에 후보를 확정하고 낮 공지 판정 직전에 한 번만 추첨한다. */
 export interface DetectiveCase {
   detectiveId: PlayerId;
   targetId: PlayerId;
   culpritIds: PlayerId[];
-  result: DetectiveResult | null;
+  result: DetectiveReveal | null;
 }
 
 export interface NightState {
@@ -331,6 +332,8 @@ export interface PendingDayEffects {
   informantReveals: InformantReveal[];
   /** DAY_ANNOUNCE부터 공개. 같은 대상은 중복 제거 */
   engineerDetections: EngineerDetection[];
+  /** DAY_ANNOUNCE부터 전체 공개하며 DAY까지 유지 */
+  detectiveReveals: DetectiveReveal[];
 }
 
 export interface MayorElectionState {
@@ -575,6 +578,8 @@ export interface PublicGameState {
   informantReveals: InformantReveal[];
   /** DAY_ANNOUNCE 전에는 빈 배열. 감지 대상과 사용 여부만 공개 */
   engineerDetections: EngineerDetection[];
+  /** DAY_ANNOUNCE 전에는 빈 배열. 탐정 신원과 용의자를 블라인드 모드에서도 공개 */
+  detectiveReveals: DetectiveReveal[];
 
   lastNightResult: {
     lastNightDeaths: PublicDeath[];
@@ -655,9 +660,6 @@ export interface PrivatePlayerState {
 
   /** HUNTER/DICTATOR 페이즈에서 내가 사격자인지 */
   isShooter: boolean;
-
-  /** 해당 DAY에만 제공하는 탐정 결과. 사망·직업 상실 시 또는 결과가 없으면 null. */
-  detectiveResult: DetectiveResult | null;
 
   /** 경비병/묘지기 조사 결과 누적 */
   investigations: InvestigationResult[];
