@@ -98,7 +98,7 @@ export function dayAnnounceSceneMs(state: GameState): number {
     (wizardShieldNotice ? 5500 : 0) +
     (infectionNotice ? 5500 : 0) +
     informantReveals.length * 6500 +
-    (engineerDetections.length > 0 ? 2000 : 0) +
+    (engineerDetections.length > 0 ? 3280 : 0) +
     detectiveReveals.reduce(
       (sum, reveal) => sum + (reveal.suspectIds.length === 1 ? 4_000 : 5_500),
       0,
