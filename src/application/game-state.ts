@@ -46,6 +46,35 @@ export function toGameOver(state: GameState): PublicGameOver | null {
 }
 
 export function toPublicGameState(state: GameState): PublicGameState {
+  const aliveTeamCounts: PublicGameState["aliveTeamCounts"] = state.settings.modes.blind
+    ? null
+    : { citizen: 0, werewolf: 0, whiteWolf: 0, assassin: 0, wizard: 0 };
+  if (aliveTeamCounts) {
+    for (const player of Object.values(state.players)) {
+      if (!player.alive) continue;
+      switch (player.team) {
+        case "CITIZEN":
+          aliveTeamCounts.citizen++;
+          break;
+        case "WEREWOLF":
+          aliveTeamCounts.werewolf++;
+          break;
+        case "INDEPENDENT":
+          switch (player.role) {
+            case "WHITE_WOLF":
+              aliveTeamCounts.whiteWolf++;
+              break;
+            case "ASSASSIN":
+              aliveTeamCounts.assassin++;
+              break;
+            case "WIZARD":
+              aliveTeamCounts.wizard++;
+              break;
+          }
+          break;
+      }
+    }
+  }
   const night = state.phase === "WOLF_VOTE" || state.phase === "NIGHT_ABILITY";
   const successionVisible =
     state.phase === "MAYOR_SUCCESSION" ||
@@ -72,6 +101,7 @@ export function toPublicGameState(state: GameState): PublicGameState {
     phaseEndsAt: state.phaseEndsAt,
     serverNow: Date.now(),
     modes: state.settings.modes,
+    aliveTeamCounts,
     players: state.seatOrder.map((id) => {
       const p = state.players[id];
       return {
