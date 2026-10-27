@@ -51,7 +51,6 @@ export function toPublicGameState(state: GameState): PublicGameState {
     : { citizen: 0, werewolf: 0, whiteWolf: 0, assassin: 0, wizard: 0 };
   if (aliveTeamCounts) {
     for (const player of Object.values(state.players)) {
-      if (!player.alive) continue;
       switch (player.team) {
         case "CITIZEN":
           aliveTeamCounts.citizen++;

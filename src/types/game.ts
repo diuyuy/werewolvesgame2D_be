@@ -551,7 +551,7 @@ export interface PublicGameState {
   serverNow: Timestamp;
 
   modes: GameModes;
-  /** 현재 진영 기준 생존 인원. 사망·감염을 반영하며 블라인드 모드에서는 null. */
+  /** 사망자를 포함한 현재 진영별 총인원. 감염 시 변경된 진영으로 집계하며 블라인드 모드에서는 null. */
   aliveTeamCounts: {
     citizen: number;
     werewolf: number;
