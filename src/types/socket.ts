@@ -72,6 +72,7 @@ export type ErrorCode =
   // 투표
   | "ALREADY_VOTED" // 낮 투표는 변경 불가
   | "SEDATED" // 마취되어 이번 밤 늑대 투표·능력 사용 불가
+  | "LASSOED" // 올가미에 묶여 이번 낮 투표 불가
   // 능력
   | "NO_ABILITY"
   | "ABILITY_UNAVAILABLE" // 사용 완료, 쿨다운, 2일차 제한 등

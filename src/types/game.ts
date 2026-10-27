@@ -87,7 +87,8 @@ export type SharedRole =
   | "GRAVEKEEPER"
   | "AGITATOR"
   | "INFORMANT"
-  | "ENGINEER";
+  | "ENGINEER"
+  | "COWBOY";
 /**
  * 7.4 독립 진영 고유 능력.
  * 명세상 "직업"은 아니지만, 한 사용자가 하나만 가지므로 같은 슬롯으로 취급한다.
@@ -190,6 +191,7 @@ export type AbilityState =
   /** 밤 결과 처리 시 used를 true로 변경. 실제 공개는 DAY_ANNOUNCE 시작 시 수행 */
   | { role: "INFORMANT"; used: boolean }
   | { role: "ENGINEER" }
+  | { role: "COWBOY"; lastUsedDay: number | null }
   | { role: "WHITE_WOLF"; lastUsedDay: number | null }
   | { role: "WIZARD" }
   | { role: "ASSASSIN" };
@@ -246,6 +248,7 @@ export type NightAction =
   | { type: "AGITATOR_AGITATE"; targetId: PlayerId }
   | { type: "INFORMANT_REVEAL"; targetId: PlayerId }
   | { type: "ENGINEER_INSTALL"; targetId: PlayerId }
+  | { type: "COWBOY_LASSO"; targetId: PlayerId }
   | { type: "WHITE_WOLF_KILL"; targetId: PlayerId }
   | { type: "ASSASSIN_KILL"; targetId: PlayerId }
   | { type: "WIZARD_PROTECT" }
@@ -320,6 +323,8 @@ export interface EngineerDetection {
 
 /** 밤 처리 결과로 이어지는 낮 한 번에 적용. 낮이 끝나면 초기화 */
 export interface PendingDayEffects {
+  /** DAY 진입 시 생존 여부를 확인할 올가미 예약 대상. 카우보이 사망과 무관하게 유지한다. */
+  lassoTargetId: PlayerId | null;
   /** 대상별 선동 표 합계. 밤 사망 대상의 효과는 제거 */
   agitationVotes: Record<PlayerId, number>;
   /** DICTATOR 페이즈에서 사격할 독재자. 게임당 최대 1명 */
@@ -350,6 +355,8 @@ export interface MayorSuccessionState {
 
 export interface DayState {
   day: number;
+  /** 이번 낮 투표 불가 대상. DAY 진입 시 확정한다. */
+  lassoedIds: PlayerId[];
   votes: Record<PlayerId, VoteChoice>;
   /** 10초 단축이 이미 적용되었는지 (페이즈당 1회) */
   timerShortened: boolean;
@@ -575,6 +582,8 @@ export interface PublicGameState {
   mayorElectionVotedIds: PlayerId[] | null;
   /** DAY 페이즈 중에만 값 존재 */
   dayVote: PublicDayVote | null;
+  /** DAY에서만 공개하는 올가미 대상. 그 외에는 빈 배열. */
+  lassoedIds: PlayerId[];
   /**
    * 지난밤 마법사가 자기 보호로 공격을 막아냈으면 true.
    * 마법사가 누구인지, 어떤 공격이었는지는 공개하지 않는다. DAY_ANNOUNCE 시작 전에는 false.
@@ -617,7 +626,7 @@ export interface PrivateAbilityView {
   remainingUses: number | null;
   /** 마녀 전용 */
   witchPotions?: { heal: boolean; death: boolean };
-  /** 의사·마취사: 연속 대상 제한 / 암살자·탐정: 자기 자신 선택 불가 */
+  /** 의사·마취사: 연속 대상 제한 / 암살자·탐정·카우보이: 자기 자신 선택 불가 */
   blockedTargetIds?: PlayerId[];
 }
 

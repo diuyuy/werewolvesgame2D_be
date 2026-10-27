@@ -26,6 +26,7 @@ export function createDefaultSettings(): GameSettings {
         AGITATOR: false,
         INFORMANT: false,
         ENGINEER: false,
+        COWBOY: false,
       },
       independent: { WHITE_WOLF: false, WIZARD: false, ASSASSIN: false },
     },
@@ -88,6 +89,7 @@ export function createLobbyState(
     pendingHunterIds: [],
     pendingNightEffects: null,
     pendingDayEffects: {
+      lassoTargetId: null,
       agitationVotes: {},
       dictatorId: null,
       wizardShieldNotice: false,

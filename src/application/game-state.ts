@@ -128,6 +128,7 @@ export function toPublicGameState(state: GameState): PublicGameState {
           }
         : null,
     sedatedIds: night ? (state.night?.sedatedIds ?? []) : [],
+    lassoedIds: state.phase === "DAY" ? (state.dayVote?.lassoedIds ?? []) : [],
     mayorElectionVotedIds:
       state.phase === "MAYOR_ELECTION"
         ? Object.keys(state.mayorElection?.votes ?? {})
@@ -223,7 +224,7 @@ export function toPrivatePlayerState(
           a.lastSedateDay === state.day - 1 &&
           a.lastSedateTargetId
         ? [a.lastSedateTargetId]
-        : a?.role === "ASSASSIN" || a?.role === "DETECTIVE"
+        : a?.role === "ASSASSIN" || a?.role === "DETECTIVE" || a?.role === "COWBOY"
           ? [p.id]
           : [];
   return structuredClone({

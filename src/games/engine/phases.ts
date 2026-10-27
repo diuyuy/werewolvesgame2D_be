@@ -2,6 +2,7 @@ import type { PhaseDef, PhaseName } from "../../types/game-engine.js";
 import { nextVoteResult } from "../core/day/next.js";
 import {
   checkDayComplete,
+  getEligibleDayVoters,
   handleDayVote,
   onDayDeadlineShortened,
   onEnterDay,
@@ -156,8 +157,7 @@ export const phaseList: PhaseDef[] = [
     name: "DAY",
     duration: (state) => state.settings.phaseDurations.DAY * 1000,
     completionDelay: (state) =>
-      Object.values(state.players)
-        .filter((player) => player.alive)
+      getEligibleDayVoters(state)
         .every((player) => Object.hasOwn(state.dayVote?.votes ?? {}, player.id))
         ? 0
         : 10_000,

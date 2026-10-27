@@ -18,6 +18,7 @@ const roles: readonly RoleId[] = [
   "AGITATOR",
   "INFORMANT",
   "ENGINEER",
+  "COWBOY",
   "WHITE_WOLF",
   "WIZARD",
   "ASSASSIN",
@@ -44,6 +45,7 @@ export function isNightAction(value: unknown): value is NightAction {
     case "AGITATOR_AGITATE":
     case "INFORMANT_REVEAL":
     case "ENGINEER_INSTALL":
+    case "COWBOY_LASSO":
     case "WHITE_WOLF_KILL":
     case "ASSASSIN_KILL":
       return typeof action.targetId === "string";
@@ -167,6 +169,13 @@ export function getAvailableNightActions(
         type: "ENGINEER_INSTALL",
         targetId: target.id,
       }));
+    case "COWBOY":
+      return ability.lastUsedDay !== null && state.day - ability.lastUsedDay < 2
+        ? []
+        : others.map((target) => ({
+            type: "COWBOY_LASSO",
+            targetId: target.id,
+          }));
     case "WHITE_WOLF":
       return state.day < 2 ||
         (ability.lastUsedDay !== null && state.day - ability.lastUsedDay < 2)

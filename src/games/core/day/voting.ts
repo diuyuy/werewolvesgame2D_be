@@ -7,6 +7,13 @@ export function voteWeight(state: GameState, id: string): number {
   return state.mayorId === id ? 1.5 : 1;
 }
 
+/** 투표권만 제한하며, 투표 대상·과반 기준의 생존자 수는 바꾸지 않는다. */
+export function getEligibleDayVoters(state: GameState) {
+  return Object.values(state.players).filter(
+    (player) => player.alive && !state.dayVote?.lassoedIds.includes(player.id),
+  );
+}
+
 export function tallyVotes(state: GameState): VoteTally {
   const living = Object.values(state.players).filter((p) => p.alive);
   const byTarget: Record<string, number> = Object.fromEntries(
@@ -15,9 +22,10 @@ export function tallyVotes(state: GameState): VoteTally {
       state.pendingDayEffects.agitationVotes[p.id] ?? 0,
     ]),
   );
+  const eligibleIds = new Set(getEligibleDayVoters(state).map((p) => p.id));
   let skip = 0;
   for (const [id, choice] of Object.entries(state.dayVote?.votes ?? {})) {
-    if (!Object.hasOwn(state.players, id) || !state.players[id].alive) continue;
+    if (!eligibleIds.has(id)) continue;
     if (choice === "SKIP") skip += voteWeight(state, id);
     else if (Object.hasOwn(byTarget, choice))
       byTarget[choice] += voteWeight(state, id);
@@ -46,6 +54,11 @@ export function handleDayVote(state: GameState, cmd: GameCmd): Ack {
       ok: false,
       error: { code: "NOT_ALIVE", message: "Player is not alive" },
     };
+  if (state.dayVote.lassoedIds.includes(cmd.playerId))
+    return {
+      ok: false,
+      error: { code: "LASSOED", message: "Player cannot vote while lassoed" },
+    };
   if (Object.hasOwn(state.dayVote.votes, cmd.playerId))
     return {
       ok: false,
@@ -65,17 +78,25 @@ export function handleDayVote(state: GameState, cmd: GameCmd): Ack {
 }
 
 export const onEnterDay: NonNullable<PhaseDef["onEnter"]> = (state) => {
-  state.dayVote = { day: state.day, votes: {}, timerShortened: false };
+  const targetId = state.pendingDayEffects.lassoTargetId;
+  state.dayVote = {
+    day: state.day,
+    lassoedIds:
+      targetId !== null && state.players[targetId]?.alive ? [targetId] : [],
+    votes: {},
+    timerShortened: false,
+  };
 };
 
 export const checkDayComplete: NonNullable<PhaseDef["checkComplete"]> = (
   state,
 ) => {
-  const count = Object.values(state.players).filter((p) => p.alive).length;
+  const eligible = getEligibleDayVoters(state);
+  const votedCount = eligible.filter((player) =>
+    Object.hasOwn(state.dayVote?.votes ?? {}, player.id),
+  ).length;
 
-  return (
-    count >= 2 && Object.keys(state.dayVote?.votes ?? {}).length >= count - 1
-  );
+  return eligible.length >= 2 && votedCount >= eligible.length - 1;
 };
 
 export const onDayDeadlineShortened: NonNullable<

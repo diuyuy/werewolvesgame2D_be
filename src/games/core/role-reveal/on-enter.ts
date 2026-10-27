@@ -34,6 +34,7 @@ function createAbility(role: RoleId | null): AbilityState | null {
     case "WITCH":
       return { role, healPotionUsed: false, deathPotionUsed: false };
     case "WHITE_WOLF":
+    case "COWBOY":
       return { role, lastUsedDay: null };
     case "DETECTIVE":
     case "GUARD":

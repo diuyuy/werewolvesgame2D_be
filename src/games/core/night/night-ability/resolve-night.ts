@@ -110,6 +110,11 @@ export function resolveNight(state: GameState): void {
       case "ENGINEER_INSTALL":
         engineerTargets.add(action.targetId);
         break;
+      case "COWBOY_LASSO":
+        // 사망 처리 전에 예약하며, 사용자가 사망해도 효과와 쿨다운을 유지한다.
+        effects.lassoTargetId = action.targetId;
+        if (ability?.role === "COWBOY") ability.lastUsedDay = state.day;
+        break;
       case "WHITE_WOLF_KILL":
         attacks.push({
           targetId: action.targetId,

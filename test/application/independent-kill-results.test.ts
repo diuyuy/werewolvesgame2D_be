@@ -32,7 +32,7 @@ function createState() {
   actor.independentKills = structuredClone([previous, current]);
   const state = createLobbyState("room", "code", actor);
   state.day = 3;
-  state.dayVote = { day: 2, votes: {}, timerShortened: false };
+  state.dayVote = { day: 2, lassoedIds: [], votes: {}, timerShortened: false };
   state.players.observer = createLobbyPlayer("observer", "observer");
   state.seatOrder.push("observer");
   return state;
@@ -62,7 +62,7 @@ describe("독립 진영 처치 결과 개인 상태", () => {
     (phase) => {
       const state = createState();
       state.phase = phase;
-      state.dayVote = { day: 3, votes: {}, timerShortened: false };
+      state.dayVote = { day: 3, lassoedIds: [], votes: {}, timerShortened: false };
 
       const first = toPrivatePlayerState(state, "actor");
       const synced = toPrivatePlayerState(state, "actor");
@@ -89,7 +89,7 @@ describe("독립 진영 처치 결과 개인 상태", () => {
   it.each(["사망", "감염"])("%s 이후에도 이미 획득한 결과를 제공한다", (condition) => {
     const state = createState();
     state.phase = "DAY";
-    state.dayVote = { day: 3, votes: {}, timerShortened: false };
+    state.dayVote = { day: 3, lassoedIds: [], votes: {}, timerShortened: false };
     if (condition === "사망") state.players.actor.alive = false;
     else {
       state.players.actor.team = "WEREWOLF";
@@ -106,7 +106,7 @@ describe("독립 진영 처치 결과 개인 상태", () => {
   it.each([false, true])("블라인드=%s: 본인에게만 새 필드로 결과를 제공한다", (blind) => {
     const state = createState();
     state.phase = "DAY";
-    state.dayVote = { day: 3, votes: {}, timerShortened: false };
+    state.dayVote = { day: 3, lassoedIds: [], votes: {}, timerShortened: false };
     state.settings.modes.blind = blind;
 
     const personal = toPrivatePlayerState(state, "actor");
