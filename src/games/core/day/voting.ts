@@ -133,6 +133,7 @@ export const onExitDay: NonNullable<PhaseDef["onExit"]> = (state) => {
       phase: state.phase,
       teamAtDeath: player.team,
       roleAtDeath: player.role,
+      hideTeam: state.pendingDayEffects.hideVoteDeathTeam,
     };
 
     player.alive = false;
@@ -142,4 +143,6 @@ export const onExitDay: NonNullable<PhaseDef["onExit"]> = (state) => {
     vacateMayor(state, killedId);
     if (player.role === "HUNTER") state.pendingHunterIds.push(killedId);
   }
+  // 사망자가 없어도 효과는 소멸하며, 밤에 소모한 쿨다운은 유지한다.
+  state.pendingDayEffects.hideVoteDeathTeam = false;
 };

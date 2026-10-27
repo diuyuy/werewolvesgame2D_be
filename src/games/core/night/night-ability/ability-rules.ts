@@ -13,6 +13,7 @@ const roles: readonly RoleId[] = [
   "DICTATOR",
   "WITCH",
   "BLACK_WOLF",
+  "GRAY_WOLF",
   "ANESTHETIST",
   "GRAVEKEEPER",
   "AGITATOR",
@@ -34,6 +35,7 @@ export function isNightAction(value: unknown): value is NightAction {
     case "DICTATOR_ACTIVATE":
     case "WITCH_HEAL_POTION":
     case "BLACK_WOLF_INFECT":
+    case "GRAY_WOLF_HIDE":
     case "WIZARD_PROTECT":
       return true;
     case "DOCTOR_HEAL":
@@ -137,6 +139,10 @@ export function getAvailableNightActions(
         ? [{ type: "BLACK_WOLF_INFECT" }]
         : [];
     }
+    case "GRAY_WOLF":
+      return ability.lastUsedDay !== null && state.day - ability.lastUsedDay < 2
+        ? []
+        : [{ type: "GRAY_WOLF_HIDE" }];
     case "ANESTHETIST":
       return others
         .filter(

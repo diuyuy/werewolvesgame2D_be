@@ -19,7 +19,7 @@ export function createDefaultSettings(): GameSettings {
         DICTATOR: false,
         WITCH: false,
       },
-      werewolf: { BLACK_WOLF: false },
+      werewolf: { BLACK_WOLF: false, GRAY_WOLF: false },
       shared: {
         ANESTHETIST: false,
         GRAVEKEEPER: false,
@@ -89,6 +89,7 @@ export function createLobbyState(
     pendingHunterIds: [],
     pendingNightEffects: null,
     pendingDayEffects: {
+      hideVoteDeathTeam: false,
       lassoTargetId: null,
       agitationVotes: {},
       dictatorId: null,

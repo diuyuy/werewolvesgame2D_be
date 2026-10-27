@@ -39,6 +39,7 @@ export const onEnterWolfVote: NonNullable<PhaseDef["onEnter"]> = (state) => {
   if (pending && pending.day <= state.day) state.pendingNightEffects = null;
 
   state.pendingDayEffects = {
+    hideVoteDeathTeam: false,
     lassoTargetId: null,
     agitationVotes: {},
     dictatorId: null,

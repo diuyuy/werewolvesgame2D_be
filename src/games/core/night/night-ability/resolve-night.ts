@@ -94,6 +94,11 @@ export function resolveNight(state: GameState): void {
         infectionTargetId = night.wolfVote.resolvedTargetId;
         if (ability?.role === "BLACK_WOLF") ability.used = true;
         break;
+      case "GRAY_WOLF_HIDE":
+        // 사망 확정 전에 예약하므로 같은 밤 사용자가 사망해도 유지한다.
+        effects.hideVoteDeathTeam = true;
+        if (ability?.role === "GRAY_WOLF") ability.lastUsedDay = state.day;
+        break;
       case "AGITATOR_AGITATE":
         effects.agitationVotes = {
           ...effects.agitationVotes,

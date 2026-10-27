@@ -19,9 +19,10 @@ export function toPublicDeath(
     playerId: death.playerId,
     cause: death.cause,
     isHunter: roleAtDeath === "HUNTER",
-    team: blind ? null : death.teamAtDeath,
+    team: blind ? null : death.hideTeam ? "unknown" : death.teamAtDeath,
     independentRole:
       !blind &&
+      !death.hideTeam &&
       (roleAtDeath === "WHITE_WOLF" ||
         roleAtDeath === "WIZARD" ||
         roleAtDeath === "ASSASSIN")
@@ -114,7 +115,7 @@ export function toPublicGameState(state: GameState): PublicGameState {
         isHost: id === state.hostId,
         revealedTeam:
           !p.alive && !state.settings.modes.blind
-            ? (p.death?.teamAtDeath ?? p.team)
+            ? (p.death ? toPublicDeath(state, p.death).team : p.team)
             : null,
       };
     }),

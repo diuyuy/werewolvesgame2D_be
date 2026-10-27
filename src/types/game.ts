@@ -70,6 +70,8 @@ export type TimedPhase = Extract<
 >;
 
 export type Team = "CITIZEN" | "WEREWOLF" | "INDEPENDENT";
+/** 전체 공개 전용. 실제 진영과 조사 결과에는 사용하지 않는다. */
+export type PublicTeam = Team | "unknown";
 
 /** 7.1 시민 전용 */
 export type CitizenRole =
@@ -80,7 +82,7 @@ export type CitizenRole =
   | "WITCH"
   | "DETECTIVE";
 /** 7.2 늑대인간 전용 */
-export type WerewolfRole = "BLACK_WOLF";
+export type WerewolfRole = "BLACK_WOLF" | "GRAY_WOLF";
 /** 7.3 공용 (시민·늑대인간 어느 쪽에도 배정 가능) */
 export type SharedRole =
   | "ANESTHETIST"
@@ -165,6 +167,8 @@ export interface DeathRecord {
   /** 사망 시점의 진영 (감염자는 WEREWOLF) */
   teamAtDeath: Team;
   roleAtDeath: RoleId | null;
+  /** 회색 늑대 효과로 전체 공개 진영을 숨김. 생략하면 false이며 이후에도 유지한다. */
+  hideTeam?: boolean;
 }
 
 /** 직업별 능력 사용 상태 (판별 유니온) */
@@ -180,6 +184,7 @@ export type AbilityState =
   | { role: "DICTATOR"; used: boolean }
   | { role: "WITCH"; healPotionUsed: boolean; deathPotionUsed: boolean }
   | { role: "BLACK_WOLF"; used: boolean }
+  | { role: "GRAY_WOLF"; lastUsedDay: number | null }
   | {
       role: "ANESTHETIST";
       /** 마취 등으로 미사용한 밤에는 갱신하지 않는다. */
@@ -243,6 +248,8 @@ export type NightAction =
   | { type: "WITCH_DEATH_POTION"; targetId: PlayerId }
   /** 늑대 투표 결과 대상에게 적용 */
   | { type: "BLACK_WOLF_INFECT" }
+  /** 이어지는 낮 투표 사망자의 공개 진영을 숨김. 대상 선택 없음. */
+  | { type: "GRAY_WOLF_HIDE" }
   | { type: "ANESTHETIST_SEDATE"; targetId: PlayerId }
   | { type: "GRAVEKEEPER_INVESTIGATE"; targetId: PlayerId }
   | { type: "AGITATOR_AGITATE"; targetId: PlayerId }
@@ -323,6 +330,8 @@ export interface EngineerDetection {
 
 /** 밤 처리 결과로 이어지는 낮 한 번에 적용. 낮이 끝나면 초기화 */
 export interface PendingDayEffects {
+  /** 서버 전용. 이번 낮 투표 사망자에만 적용하고 투표 종료 시 소모한다. */
+  hideVoteDeathTeam: boolean;
   /** DAY 진입 시 생존 여부를 확인할 올가미 예약 대상. 카우보이 사망과 무관하게 유지한다. */
   lassoTargetId: PlayerId | null;
   /** 대상별 선동 표 합계. 밤 사망 대상의 효과는 제거 */
@@ -497,9 +506,10 @@ export interface PublicPlayer {
   isHost: boolean;
   /**
    * 사망 시 공개 진영.
-   * 일반 모드: 사망자는 Team, 생존자는 null / 블라인드 모드: 항상 null
+   * 일반 모드: 사망자는 Team (회색 늑대 효과 시 unknown), 생존자는 null.
+   * 블라인드 모드: 회색 늑대 효과보다 우선하여 항상 null.
    */
-  revealedTeam: Team | null;
+  revealedTeam: PublicTeam | null;
 }
 
 /** 공개용 사망 정보 (사망 원인 및 사냥꾼 여부 포함) */
@@ -507,9 +517,9 @@ export interface PublicDeath {
   playerId: PlayerId;
   cause: DeathCause;
   isHunter: boolean;
-  /** 블라인드 모드면 null */
-  team: Team | null;
-  /** 독립 진영은 직업이 곧 진영이므로 함께 공개한다. 독립 진영이 아니거나 블라인드 모드면 null */
+  /** 회색 늑대 효과 시 unknown. 블라인드 모드면 우선하여 null. */
+  team: PublicTeam | null;
+  /** 독립 진영은 직업이 곧 진영이므로 함께 공개한다. 독립 진영이 아니거나 진영 숨김·블라인드 적용 시 null */
   independentRole: IndependentRole | null;
 }
 

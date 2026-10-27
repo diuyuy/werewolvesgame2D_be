@@ -17,7 +17,7 @@ export const roomSettingsPayloadSchema = z.strictObject({
         DICTATOR: z.boolean(),
         WITCH: z.boolean(),
       }),
-      werewolf: z.strictObject({ BLACK_WOLF: z.boolean() }),
+      werewolf: z.strictObject({ BLACK_WOLF: z.boolean(), GRAY_WOLF: z.boolean() }),
       shared: z.strictObject({
         ANESTHETIST: z.boolean(),
         GRAVEKEEPER: z.boolean(),
