@@ -109,7 +109,6 @@
 | 테스트        | Vitest                     |
 | Lint / Format | Biome                      |
 | 패키지 매니저 | pnpm                       |
-|               |
 
 <br>
 
@@ -117,29 +116,7 @@
 
 ### 전체 구조
 
-```mermaid
-flowchart LR
-    Client["Client<br/>(React + Phaser)"]
-
-    subgraph Server["Game Server"]
-        direction LR
-        REST["Hono REST<br/>/rooms, /admin"]
-        WS["Socket.io<br/>Handlers"]
-        App["Application<br/>RoomManager / RoomService<br/>SessionService"]
-        GW["SocketGateway"]
-        Engine["GameEngine<br/>(PhaseMachine + Scheduler)"]
-        Core["Game Core<br/>페이즈별 규칙"]
-    end
-
-    Client -- "HTTP (방 목록/생성/입장)" --> REST
-    Client -- "Command (ack)" --> WS
-    REST --> App
-    WS --> App
-    App --> Engine
-    Engine --> Core
-    Engine -- "phase:changed<br/>phase:deadlineChanged" --> GW
-    GW -- "game:state (공개)<br/>game:private (개인)" --> Client
-```
+![alt text](docs/server-architecture.webp)
 
 - **Handlers**는 소켓 이벤트를 받아 검증한 뒤 Application 계층과 `GameEngine`에 명령을 전달합니다.
 - **GameEngine**은 방마다 하나씩 생성됩니다. `PhaseMachine`이 페이즈 전환과 타이머를 관리합니다.
@@ -223,9 +200,9 @@ interface PhaseDef {
 
 **문제**
 
-늑대인간 게임은 페이즈가 많습니다(15개). 직업 능력끼리도 서로 영향을 줍니다. 치료가 공격을 막고, 마취가 능력을 사용못하게 하고, 감염이 사망을 대신하는 식입니다. 그래서 규칙을 바꿀 때마다 빠르게 검증할 수 있어야 했습니다.
+Werewolves Game은 페이즈가 많으며, 직업 능력끼리도 서로 영향을 줍니다. 그래서 게임 규칙을 수정하거나 새로운 직업을 추가할 때 코드를 빠르게 검증할 수 있어야 했습니다.
 
-처음 떠올린 구조는 Socket.io 이벤트 핸들러가 직접 상태를 바꾸고 `setTimeout`으로 다음 페이즈로 넘기는 방식이었습니다. 이렇게 하면 게임 로직이 두 가지에 묶입니다.
+처음 떠올린 구조는 Socket.io 이벤트 핸들러가 직접 상태를 바꾸고 setTimeout으로 다음 페이즈로 넘기는 방식이었습니다. 이렇게 하면 게임 로직이 두 가지에 묶입니다.
 
 - **통신 계층**: 규칙 하나를 확인하려 해도 서버를 띄우고 소켓 클라이언트 여러 개를 연결해야 합니다.
 - **실제 시간**: 페이즈 제한 시간(최대 수십 초)이 지나야 다음 단계를 확인할 수 있습니다.
@@ -240,15 +217,15 @@ interface PhaseDef {
 | **GameEngine**    | 방마다 하나씩 있습니다. 들어온 명령을 현재 페이즈가 허용하는 핸들러로 보내고, 페이즈 변경을 이벤트로 알립니다.           |
 | **SocketGateway** | 엔진 이벤트를 구독해 공개 상태(`game:state`)와 플레이어별 개인 상태(`game:private`)를 나눠 보냅니다.                     |
 
-- 각 페이즈는 `PhaseDef`(제한 시간, `onEnter`/`onExit`, `handlers`, `checkComplete`, `next`)로 선언하고, 실제 규칙은 `games/core`에 `GameState`만 다루는 순수 함수로 작성했습니다.
+- 각 페이즈는 `PhaseDef`(`duration`, `onEnter`/`onExit`, `handlers`, `checkComplete`, `next`)로 선언하고, 실제 규칙은 `games/core`에 `GameState`만 다루는 순수 함수로 작성했습니다.
 - 소켓 핸들러는 입력을 검증하고 `engine.handleCommand()`에 명령을 넘기는 일만 합니다.
 - 시간은 `GameScheduler` 인터페이스로 추상화했습니다. 운영에서는 `RealScheduler`를, 테스트에서는 시간을 직접 앞당길 수 있는 `FakeScheduler`를 끼울 수 있습니다.
 - 사용자 입력이 아니라 타이머 때문에 페이즈가 바뀌는 경우도 있습니다. 이때도 엔진이 이벤트를 발행하고 `SocketGateway`가 전송을 맡기 때문에, 전송 시점이 한 곳에 모입니다.
 
 **결과**
 
-- 밤 결과 판정(`resolveNight`), 시장 승계 같은 핵심 규칙을 서버나 소켓 없이 `GameState`만 만들어 단위 테스트할 수 있게 되었습니다.
-- 새 직업을 추가할 때 소켓 핸들러와 `SocketGateway`는 수정할 필요 없이 페이즈 규칙(`games/core`), 타입, 상태 변환 코드만 수정하면 됩니다.
+- 밤 결과 판정, 시장 승계 같은 핵심 규칙을 서버나 소켓 없이 `GameState`만 만들어 단위 테스트할 수 있게 되었습니다.
+- 새 직업을 추가할 때 소켓 핸들러와 `SocketGateway`는 수정할 필요 없이 페이즈 규칙, 타입, 상태 변환 코드만 수정하면 됩니다.
 
 <br>
 
