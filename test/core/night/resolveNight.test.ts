@@ -22,6 +22,7 @@ const abilities = {
   DICTATOR: { role: "DICTATOR", used: false },
   WITCH: { role: "WITCH", healPotionUsed: false, deathPotionUsed: false },
   BLACK_WOLF: { role: "BLACK_WOLF", used: false },
+  GRAY_WOLF: { role: "GRAY_WOLF", lastUsedDay: null },
   ANESTHETIST: {
     role: "ANESTHETIST",
     lastSedateTargetId: null,
@@ -31,6 +32,7 @@ const abilities = {
   AGITATOR: { role: "AGITATOR" },
   INFORMANT: { role: "INFORMANT", used: false },
   ENGINEER: { role: "ENGINEER" },
+  COWBOY: { role: "COWBOY", lastUsedDay: null },
   WHITE_WOLF: { role: "WHITE_WOLF", lastUsedDay: null },
   WIZARD: { role: "WIZARD" },
   ASSASSIN: { role: "ASSASSIN" },
@@ -42,7 +44,7 @@ function player(
   overrides: Partial<PlayerState> = {},
 ): PlayerState {
   const team =
-    role === "BLACK_WOLF"
+    role === "BLACK_WOLF" || role === "GRAY_WOLF"
       ? "WEREWOLF"
       : role === "WHITE_WOLF" || role === "WIZARD" || role === "ASSASSIN"
         ? "INDEPENDENT"
@@ -723,11 +725,13 @@ describe("resolveNight", () => {
         const before = structuredClone(state.players.target);
         const retained = [
           "BLACK_WOLF",
+          "GRAY_WOLF",
           "ANESTHETIST",
           "GRAVEKEEPER",
           "AGITATOR",
           "INFORMANT",
           "ENGINEER",
+          "COWBOY",
         ].includes(role);
 
         resolveNight(state);
